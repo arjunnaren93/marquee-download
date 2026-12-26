@@ -1,7 +1,7 @@
 {
- "code": 17,
- "name": "0.9.17",
- "apk": "marquee-17.apk",
- "sha256": "1a4f6726cfd2e49c7b8cf9658f7e5579a1ff688dd32aa75c5c84a838500901d1",
- "notes": "Marquee now has its own picture on the Fire TV home screen."
+ "code": 19,
+ "name": "1.0.19",
+ "apk": "marquee-19.apk",
+ "sha256": "a8ff8265c192eb6768b86d57e0dcf498530aecb199a3d24cc23ebbc7dea6b3db",
+ "notes": "New Live TV with live previews. Games open on the right channel. New player controls that get out of the way. Much faster."
 }
