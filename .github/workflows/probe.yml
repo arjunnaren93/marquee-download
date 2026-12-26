@@ -9,24 +9,8 @@ jobs:
       - shell: bash {0}
         run: |
           B=https://site.api.espn.com/apis/site/v2/sports
-          cat() { command cat "$@"; }
-          curl -s "$B/football/nfl/scoreboard?dates=20261225-20270101" | sed 's/^/PROBE msg /'; echo
-          T=$(date +%Y%m%d); M=$(date +%Y%m)
-          for l in football/nfl soccer/eng.1 soccer/esp.1 soccer/uefa.champions basketball/nba football/college-football hockey/nhl; do
-            for q in "" "dates=$T" "dates=$M" "limit=300&dates=$M" "dates=202701"; do echo "PROBE $l [$q] $(curl -s -o /tmp/o -w '%{http_code} %{size_download}' "$B/$l/scoreboard?$q") $(jq -c '[(.events|length),.events[0].date,.events[-1].date]' /tmp/o)"; done
+          K='{header:{competitions:[.header.competitions[0]|{status,competitors}]},boxscore:{teams:.boxscore.teams},rosters,keyEvents,scoringPlays,leaders,plays:[(.plays//[])[]|select(.scoringPlay)][0:60]}'
+          for l in soccer/eng.1 football/nfl basketball/nba hockey/nhl; do
+            for d in $(seq 1 14); do ID=$(curl -s "$B/$l/scoreboard?dates=$(date -d "$d days ago" +%Y%m%d)" | jq -r '[.events[]?|select(.status.type.state=="post")][-1].id // empty'); [ -n "$ID" ] && break; done
+            curl -s "$B/$l/summary?event=$ID" | jq -c "$K" | gzip -9 | base64 -w 3000 | sed "s#^#DATA $l #"
           done
-          for d in $(seq 1 14); do ID=$(curl -s "$B/soccer/eng.1/scoreboard?dates=$(date -d "$d days ago" +%Y%m%d)" | jq -r '[.events[]?|select(.status.type.state=="post")][-1].id // empty'); [ -n "$ID" ] && break; done
-          curl -s "$B/soccer/eng.1/summary?event=$ID" > /tmp/s; echo "PROBE summary $ID $(wc -c < /tmp/s)"
-          echo "PROBE keys $(jq -c 'keys' /tmp/s)"
-          echo "PROBE roster $(jq -c '.rosters[0]|{homeAway,formation,team:.team.displayName,n:(.roster|length)}' /tmp/s)"
-          echo "PROBE player $(jq -c '.rosters[0].roster[0]' /tmp/s)"
-          echo "PROBE places $(jq -c '[.rosters[0].roster[]|select(.starter)|[.formationPlace,.position.abbreviation,.athlete.displayName]]' /tmp/s)"
-          echo "PROBE stats $(jq -c '.boxscore.teams[0]' /tmp/s)"
-          echo "PROBE event $(jq -c '.keyEvents[0:4]' /tmp/s)"
-          echo "PROBE header $(jq -c '.header.competitions[0]|{status,c:.competitors[0]}' /tmp/s | cut -c1-1500)"
-          echo "PROBE ratings $(jq -c '[paths|map(tostring)|join(".")|select(test("rating";"i"))][0:5]' /tmp/s)"
-          ID=$(curl -s "$B/football/nfl/scoreboard" | jq -r '[.events[]|select(.status.type.state=="post")][0].id')
-          curl -s "$B/football/nfl/summary?event=$ID" > /tmp/s; echo "PROBE nfl $ID $(jq -c 'keys' /tmp/s)"
-          echo "PROBE nflstats $(jq -c '.boxscore.teams[0].statistics|map([.name,.label,.displayValue])' /tmp/s)"
-          echo "PROBE nflleaders $(jq -c '.leaders[0]' /tmp/s | cut -c1-1800)"
-          echo "PROBE nflplays $(jq -c '.scoringPlays[0]' /tmp/s)"
