@@ -73,3 +73,25 @@ for (const kind of ['movies', 'series']) {
   console.log(`titles ${kind}: ${titles[kind].length}`);
 }
 writeFileSync('out/titles.json', JSON.stringify(titles));
+
+// Film logos, clean artwork and credits for the titles people are most likely to land on.
+const art = {};
+for (const [kind, type] of [['movies', 'movie'], ['series', 'tv']]) {
+  const list = [...seen[kind].values()].sort((a, b) => b.popularity - a.popularity).slice(0, 2500);
+  art[kind] = {}; let next = 0, failed = 0;
+  await Promise.all(Array.from({ length: 16 }, async () => {
+    while (next < list.length) {
+      const x = list[next++], e = entry(x); if (!e) continue;
+      const d = await get(`/${type}/${x.id}`, { append_to_response: 'images,credits,external_ids', include_image_language: `en,null,${x.original_language}` }).catch(() => { failed++; return null; });
+      if (!d) continue;
+      const logos = (d.images?.logos || []).filter(l => /png$/.test(l.file_path)), logo = logos.find(l => l.iso_639_1 === 'en') || logos[0];
+      const back = (d.images?.backdrops || []).filter(b => !b.iso_639_1 && b.width >= 1280)[0];
+      const by = type === 'movie' ? (d.credits?.crew || []).filter(c => c.job === 'Director').map(c => c.name) : (d.created_by || []).map(c => c.name);
+      const p = e.split('|');
+      art[kind][p[0] + '|' + p[1]] = [logo ? logo.file_path.slice(1) : '', logo ? +(logo.aspect_ratio || 0).toFixed(2) : 0, (back?.file_path || x.backdrop_path || '').slice(1),
+        by.slice(0, 2).join(' and '), (d.credits?.cast || []).slice(0, 4).map(c => c.name).join(', '), d.imdb_id || d.external_ids?.imdb_id || ''];
+    }
+  }));
+  console.log(`art ${kind}: ${Object.keys(art[kind]).length}, ${Object.values(art[kind]).filter(a => a[0]).length} with logos, ${failed} failed`);
+}
+writeFileSync('out/art.json', JSON.stringify(art));
