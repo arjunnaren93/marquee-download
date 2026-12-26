@@ -1,7 +1,7 @@
 {
- "code": 9,
- "name": "0.5.9",
- "apk": "marquee-9.apk",
- "sha256": "ff8d1c2a3598f0040796396288a352e197b0b81018908c987a8068c110db70be",
- "notes": "Right audio language, playback that fixes itself, next episode card, favorites and TV guide."
+ "code": 10,
+ "name": "0.6.10",
+ "apk": "marquee-10.apk",
+ "sha256": "98a899d69ffe92f984cdd0260f261159af78a54aa4bc6799cd494788e524402e",
+ "notes": "A cleaner look: Top 10, bigger artwork, calmer color and a tidier player."
 }
