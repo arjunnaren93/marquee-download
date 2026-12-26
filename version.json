@@ -1,7 +1,7 @@
 {
- "code": 15,
- "name": "0.8.15",
- "apk": "marquee-15.apk",
- "sha256": "703710a7587c45345cce5dac1dd213edf57bc48f8c07bf067464307dddadca2f",
- "notes": "Name each TV, see streams in use, and team colors in Sports."
+ "code": 16,
+ "name": "0.9.16",
+ "apk": "marquee-16.apk",
+ "sha256": "7ff1bc5464c5ac0cff8843a2b5533dde1c6006e87cc35c18b327380543a224b3",
+ "notes": "Add your name when you sign in, so Marquee knows who's watching."
 }
