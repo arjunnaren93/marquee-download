@@ -1,7 +1,7 @@
 {
- "code": 16,
- "name": "0.9.16",
- "apk": "marquee-16.apk",
- "sha256": "7ff1bc5464c5ac0cff8843a2b5533dde1c6006e87cc35c18b327380543a224b3",
- "notes": "Add your name when you sign in, so Marquee knows who's watching."
+ "code": 17,
+ "name": "0.9.17",
+ "apk": "marquee-17.apk",
+ "sha256": "1a4f6726cfd2e49c7b8cf9658f7e5579a1ff688dd32aa75c5c84a838500901d1",
+ "notes": "Marquee now has its own picture on the Fire TV home screen."
 }
