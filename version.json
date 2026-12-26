@@ -1,7 +1,7 @@
 {
- "code": 14,
- "name": "0.7.14",
- "apk": "marquee-14.apk",
- "sha256": "e36ce28c231ceeb11a3561316f58c8e606bef2153b2a458c12016ea75bf0969a",
- "notes": "Every app has its own page, genres, better English series, a new Sports screen, motion and the Marquee logo."
+ "code": 15,
+ "name": "0.8.15",
+ "apk": "marquee-15.apk",
+ "sha256": "703710a7587c45345cce5dac1dd213edf57bc48f8c07bf067464307dddadca2f",
+ "notes": "Name each TV, see streams in use, and team colors in Sports."
 }
