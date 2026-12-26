@@ -64,9 +64,11 @@ mkdirSync('out', { recursive: true });
 writeFileSync('out/services.json', JSON.stringify(result));
 const titles = {};
 for (const kind of ['movies', 'series']) {
-  titles[kind] = [...seen[kind].values()].sort((a, b) => b.popularity - a.popularity).map(x => {
+  titles[kind] = [...seen[kind].values()].sort((a, b) => b.popularity - a.popularity).map((x, rank) => {
     const e = entry(x), p = e && e.split('|');
-    return e && [p[0], p[1], p[2] || '', (x.genre_ids || []).join(','), x.original_language || ''].join('|');
+    // A score only counts once enough people have voted. Posters stand in when the provider's own is broken.
+    return e && [p[0], p[1], p[2] || '', (x.genre_ids || []).join(','), x.original_language || '',
+      x.vote_count >= 20 ? x.vote_average.toFixed(1) : '', rank < 9000 && x.poster_path ? x.poster_path.slice(1) : ''].join('|');
   }).filter(Boolean);
   console.log(`titles ${kind}: ${titles[kind].length}`);
 }
