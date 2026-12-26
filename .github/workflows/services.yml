@@ -1,0 +1,29 @@
+name: Refresh app lists
+
+on:
+  schedule:
+    - cron: '17 10 * * *'
+  workflow_dispatch:
+  push:
+    paths: [services.mjs, .github/workflows/services.yml]
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node services.mjs
+        env:
+          TMDB_KEY: ${{ secrets.TMDB_KEY }}
+      # Keeps only the latest list, on its own branch.
+      - run: |
+          [ -f out/services.json ] || exit 0
+          cd out && git init -q -b data && git add services.json
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "Refresh app lists"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" data
