@@ -24,6 +24,6 @@ jobs:
       # Keeps only the latest list, on its own branch.
       - run: |
           [ -f out/services.json ] || exit 0
-          cd out && git init -q -b data && git add services.json
+          cd out && git init -q -b data && git add services.json titles.json
           git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "Refresh app lists"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" data

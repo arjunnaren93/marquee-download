@@ -32,10 +32,13 @@ function entry(x) {
   const year = (x.release_date || x.first_air_date || '').slice(0, 4);
   return key && `${key}|${year}${other && other !== key ? '|' + other : ''}`;
 }
-async function all(path, params) {
-  const first = await get(path, { ...params, page: 1 }), pages = Math.min(first.total_pages, 500), out = [first.results];
+// Everything seen, with popularity, genres and original language, so the app can sort and filter.
+const seen = { movies: new Map(), series: new Map() };
+async function all(path, params, kind, max = 500) {
+  const first = await get(path, { ...params, page: 1 }), pages = Math.min(first.total_pages, max), out = [first.results];
   let next = 2;
   await Promise.all(Array.from({ length: 10 }, async () => { while (next <= pages) { const p = next++; out[p - 1] = (await get(path, { ...params, page: p })).results; } }));
+  for (const x of out.flat()) seen[kind].set(x.id, x);
   return [...new Set(out.flat().map(entry).filter(Boolean))];
 }
 
@@ -47,12 +50,24 @@ for (const [kind, type] of [['movies', 'movie'], ['series', 'tv']]) {
     const found = known[region].filter(p => ids.includes(p.provider_id) || (name.test(p.provider_name.trim()) && !/channel|store/i.test(p.provider_name)));
     if (!found.length) { console.log(`${id} ${kind}: not found`); continue; }
     const list = await all(`/discover/${type}`, { watch_region: region, with_watch_providers: found.map(p => p.provider_id).join('|'),
-      with_watch_monetization_types: 'flatrate|free|ads', sort_by: 'popularity.desc' });
+      with_watch_monetization_types: 'flatrate|free|ads', sort_by: 'popularity.desc' }, kind);
     (result.services[id] ??= {})[kind] = list;
     console.log(`${id} ${kind}: ${list.length} from ${found.map(p => p.provider_name).join(', ')}`);
   }
+  await all(`/discover/${type}`, { sort_by: 'popularity.desc' }, kind);
+  await all(`/discover/${type}`, { sort_by: 'popularity.desc', with_original_language: 'en' }, kind);
+  for (const l of ['hi', 'ta', 'te', 'ml', 'kn', 'pa']) await all(`/discover/${type}`, { sort_by: 'popularity.desc', with_original_language: l }, kind, 100);
   const pages = await Promise.all([1, 2, 3, 4, 5].map(page => get(`/trending/${type}/week`, { page })));
   result.trending[kind] = pages.flatMap(p => p.results).map(entry).filter(Boolean);
 }
 mkdirSync('out', { recursive: true });
 writeFileSync('out/services.json', JSON.stringify(result));
+const titles = {};
+for (const kind of ['movies', 'series']) {
+  titles[kind] = [...seen[kind].values()].sort((a, b) => b.popularity - a.popularity).map(x => {
+    const e = entry(x), p = e && e.split('|');
+    return e && [p[0], p[1], p[2] || '', (x.genre_ids || []).join(','), x.original_language || ''].join('|');
+  }).filter(Boolean);
+  console.log(`titles ${kind}: ${titles[kind].length}`);
+}
+writeFileSync('out/titles.json', JSON.stringify(titles));
