@@ -1,7 +1,7 @@
 {
- "code": 10,
- "name": "0.6.10",
- "apk": "marquee-10.apk",
- "sha256": "98a899d69ffe92f984cdd0260f261159af78a54aa4bc6799cd494788e524402e",
- "notes": "A cleaner look: Top 10, bigger artwork, calmer color and a tidier player."
+ "code": 14,
+ "name": "0.7.14",
+ "apk": "marquee-14.apk",
+ "sha256": "e36ce28c231ceeb11a3561316f58c8e606bef2153b2a458c12016ea75bf0969a",
+ "notes": "Every app has its own page, genres, better English series, a new Sports screen, motion and the Marquee logo."
 }
