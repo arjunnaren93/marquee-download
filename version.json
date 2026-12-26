@@ -1,7 +1,7 @@
 {
- "code": 5,
- "name": "0.3.5",
- "apk": "marquee-5.apk",
- "sha256": "0cf7c9659f752cdfe4be04d4b0e3f14f86681a75ae57f2c110138fb5b712c200",
- "notes": "Live games with scores, and lineups and stats beside the video."
+ "code": 9,
+ "name": "0.5.9",
+ "apk": "marquee-9.apk",
+ "sha256": "ff8d1c2a3598f0040796396288a352e197b0b81018908c987a8068c110db70be",
+ "notes": "Right audio language, playback that fixes itself, next episode card, favorites and TV guide."
 }
