@@ -1,7 +1,7 @@
 {
- "code": 19,
- "name": "1.0.19",
- "apk": "marquee-19.apk",
- "sha256": "a8ff8265c192eb6768b86d57e0dcf498530aecb199a3d24cc23ebbc7dea6b3db",
- "notes": "New Live TV with live previews. Games open on the right channel. New player controls that get out of the way. Much faster."
+ "code": 20,
+ "name": "1.1.20",
+ "apk": "marquee-20.apk",
+ "sha256": "ad6f1a2a34b6fc0e768c2e47d688731f8ea11ed37285eba3458ea9b744212442",
+ "notes": "A whole new look, a new logo, live previews, and a player menu for audio, subtitles and episodes. Games open on the right channel."
 }
