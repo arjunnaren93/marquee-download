@@ -1,11 +1,7 @@
 {
- "code": 22,
- "name": "1.1.22",
- "apk": "marquee-22.apk",
- "sha256": "45562da9a61e6e79ffd6c3f11606783154dbb061b41cc8fe4d29bb6517b5bfc5",
- "notes": "Keeps the Marquee picture on the Fire TV home screen.",
- "screens": 25,
- "needs": 22,
- "file": "screens-25.zip",
- "signature": "eYZDkN0/353wsuTNYrj0MlFSOzuthKj/NlUMV+TpKofQZbYStcS7pqzKrg6DHY4JoE/Z2IMBp67CaWHLVIi/VmrWEIxJplPdMM9sQO+S2+h08BG5iBGXgQxtViP/vyujQ931+GlkvIBNh5LTvb38CFTT3oV/pGc5xNFDZiRqMwwAV4BgTQemI3CLyBQlMWDM2XLLpC3Rg6yp5P/Vw3hjwGUWkQD+zc09N8UF5cLe0jNlAwGHmMc3CVSehiRT5q/zL+FCIrDPnk/uxVaW7jTRWwlfU9h6QINMMasIaH6YJJ3uX6CvCLnW7UR4BRPd3MJ1K1VY7TdkS0RpF5VJUwG4QA=="
+ "code": 29,
+ "name": "1.1.29",
+ "apk": "marquee-29.apk",
+ "sha256": "442c0004e64dead583cae8d13688d1a31b0fa77e192f973cdd779d6ebcc7f6b4",
+ "notes": "Scrolling fixed on Live TV, games skip channels that don't load, and it remembers the channel you switch to. On a Fire TV, restart it once after installing so Marquee's picture shows on your home screen."
 }
