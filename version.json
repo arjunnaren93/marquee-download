@@ -4,8 +4,8 @@
  "apk": "marquee-22.apk",
  "sha256": "45562da9a61e6e79ffd6c3f11606783154dbb061b41cc8fe4d29bb6517b5bfc5",
  "notes": "Keeps the Marquee picture on the Fire TV home screen.",
- "screens": 24,
+ "screens": 25,
  "needs": 22,
- "file": "screens-24.zip",
- "signature": "GppX26tvDY4+pL1E48v7q2DT9pTUzaXrLh2YnJ0RBsaVODDtAVd8AJnZ1EzU5sqhBqBmzkF+LKQ6x2BivE3QM5BjbBYWrCqk9qsVTFmtdosHFPw/mvgy/zKGcnUvfhDHFNacZdYPOYcxxxsLIgORmF9+NAZ/40dvBkHLgfklfuhgo2L547EYL6g4usA2amllA/RH+mY0+LrIFFb8wKGxxiIqqiYe0m6y6FNqR+U1bea3klyiyMFR3mR6V/V8gA8Qbks158CfQ2ZzGRGrSDUWZay9zKTLx0OYf/YkGCtN3LV0/AtVPKX7fa+1w6N0ATjSMRY/aGNZAFOCgZXkRYzKiQ=="
+ "file": "screens-25.zip",
+ "signature": "eYZDkN0/353wsuTNYrj0MlFSOzuthKj/NlUMV+TpKofQZbYStcS7pqzKrg6DHY4JoE/Z2IMBp67CaWHLVIi/VmrWEIxJplPdMM9sQO+S2+h08BG5iBGXgQxtViP/vyujQ931+GlkvIBNh5LTvb38CFTT3oV/pGc5xNFDZiRqMwwAV4BgTQemI3CLyBQlMWDM2XLLpC3Rg6yp5P/Vw3hjwGUWkQD+zc09N8UF5cLe0jNlAwGHmMc3CVSehiRT5q/zL+FCIrDPnk/uxVaW7jTRWwlfU9h6QINMMasIaH6YJJ3uX6CvCLnW7UR4BRPd3MJ1K1VY7TdkS0RpF5VJUwG4QA=="
 }
