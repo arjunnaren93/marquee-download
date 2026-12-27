@@ -3,5 +3,9 @@
  "name": "1.1.22",
  "apk": "marquee-22.apk",
  "sha256": "45562da9a61e6e79ffd6c3f11606783154dbb061b41cc8fe4d29bb6517b5bfc5",
- "notes": "Keeps the Marquee picture on the Fire TV home screen."
+ "notes": "Keeps the Marquee picture on the Fire TV home screen.",
+ "screens": 23,
+ "needs": 22,
+ "file": "screens-23.zip",
+ "signature": "sZGOSnfFJ/L8nZeToILl35Gl3MweYO317TDPYBe2xSox/qSTGpsT0Oeb3KWV8841Z6mbjWn+glyb0qrFJobbWj4qORF/vBOkFgWMdkLF9XZxiViLuWyf/XlGj4u7OphFC4sgF8JWylJ5LH5feWQDpr/i6qYc98JXK7j1nEG1OUDMuuGMu1iFeI7c81VTiFrGH9mQl6k82Qf97aki4fWcGlQ4gaSg0eA21FA9JwUy4hkVrRQoiumJuphPM/M0Vg41SZHfXt1yaFEmy3Gdu6lvUbZAm6kkgCQ/lRkMpsECvbrowjvPA9e/svtaCtC8MxecnE9bqMlxC4TeALXj0pWBtg=="
 }
