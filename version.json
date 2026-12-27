@@ -4,8 +4,8 @@
  "apk": "marquee-29.apk",
  "sha256": "442c0004e64dead583cae8d13688d1a31b0fa77e192f973cdd779d6ebcc7f6b4",
  "notes": "Scrolling fixed on Live TV, games skip channels that don't load, and it remembers the channel you switch to. On a Fire TV, restart it once after installing. Marquee's picture comes back to your home screen a few minutes later.",
- "screens": 30,
+ "screens": 31,
  "needs": 29,
- "file": "screens-30.zip",
- "signature": "atZZp554CAAKqc7p617z+c2UnNJclbiuHWuX9mePN6lUdKhT7OK4misja2zXndylNjkzmipg+XY2yQpS5JiuBZ47ggWML5/NIP288qKbo6T//J9dFTPRtfEawnuHv2+Fr9/VkPINbQBWnyCBo/JU2kGf9Q9RIKg3iKv7pY/sdyAqPrhEO4D396jJ4NRyfjQ+AiRw38kR29hoA+sLyQXkXVq3xU3n9VOqUjXEZu/XXpza2mr6X7+n/V0Ukr/PnmNWqlnSW9nIBVPjsw4TqDDqmYpWtzzM8dhV7qH4u/XswLqXAYLknMsqRsMY4REejl3tBGbfqzjsyb6k+MWLeGG8gw=="
+ "file": "screens-31.zip",
+ "signature": "jogGtF0t95wmBQf0xwrluTaGYcKuaQMPCGnl7JOOqyHh44ojOlr9b0qdeG73Obek8EToswVVgBRk4yN3IzM4vYsV7zeJiH+jDtoxfOHjkXWjK4eVJatc+0YE/lYilRRtNtkEO9dHJ8HgGFfCZNEoRndCasv/WY2+6Ye9utkXWiZ2G9x00Je8ZxCyzFxxylGe3nTfSZMZrUMePkGwufDHZdnYFdvPMTWRePLcJe9Ii+qSOmIvDHCznOCQcCQGrNOFKNvjH21f3gmlwH6m1ZU4Etmt5IC9y4qSFkh21nZFP2C5sKR7p6xG4MEYnH0QMIdTv7nrBNhDbM+zGbcSOgxZfw=="
 }
