@@ -1,7 +1,7 @@
 {
- "code": 21,
- "name": "1.1.21",
- "apk": "marquee-21.apk",
- "sha256": "ae1c69f8a91c8987a4dcb3ec13b78a6502e8715a0262213b4124eb2fcf4bb380",
- "notes": "A smooth new opening with music, Marquee starts much faster, and every app has its logo and a wall of what is on it."
+ "code": 22,
+ "name": "1.1.22",
+ "apk": "marquee-22.apk",
+ "sha256": "45562da9a61e6e79ffd6c3f11606783154dbb061b41cc8fe4d29bb6517b5bfc5",
+ "notes": "Keeps the Marquee picture on the Fire TV home screen."
 }
