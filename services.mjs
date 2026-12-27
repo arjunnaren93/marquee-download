@@ -42,13 +42,15 @@ async function all(path, params, kind, max = 500) {
   return [...new Set(out.flat().map(entry).filter(Boolean))];
 }
 
-const result = { updated: new Date().toISOString(), services: {}, trending: {} };
+const result = { updated: new Date().toISOString(), services: {}, trending: {}, logos: {} };
 for (const [kind, type] of [['movies', 'movie'], ['series', 'tv']]) {
   const known = {};
   for (const region of ['US', 'IN']) known[region] = (await get(`/watch/providers/${type}`, { watch_region: region })).results;
   for (const [id, region, name, ids] of SERVICES) {
     const found = known[region].filter(p => ids.includes(p.provider_id) || (name.test(p.provider_name.trim()) && !/channel|store/i.test(p.provider_name)));
     if (!found.length) { console.log(`${id} ${kind}: not found`); continue; }
+    // Each app's own icon, as TMDB supplies it for showing where something streams.
+    const main = found.find(p => ids.includes(p.provider_id)) || found[0]; if (main.logo_path) result.logos[id] ??= main.logo_path.slice(1);
     const list = await all(`/discover/${type}`, { watch_region: region, with_watch_providers: found.map(p => p.provider_id).join('|'),
       with_watch_monetization_types: 'flatrate|free|ads', sort_by: 'popularity.desc' }, kind);
     (result.services[id] ??= {})[kind] = list;
