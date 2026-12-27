@@ -3,5 +3,5 @@
  "name": "1.1.29",
  "apk": "marquee-29.apk",
  "sha256": "442c0004e64dead583cae8d13688d1a31b0fa77e192f973cdd779d6ebcc7f6b4",
- "notes": "Scrolling fixed on Live TV, games skip channels that don't load, and it remembers the channel you switch to. On a Fire TV, restart it once after installing so Marquee's picture shows on your home screen."
+ "notes": "Scrolling fixed on Live TV, games skip channels that don't load, and it remembers the channel you switch to. On a Fire TV, restart it once after installing. Marquee's picture comes back to your home screen a few minutes later."
 }
