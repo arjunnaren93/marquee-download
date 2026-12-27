@@ -42,7 +42,17 @@ async function all(path, params, kind, max = 500) {
   return [...new Set(out.flat().map(entry).filter(Boolean))];
 }
 
-const result = { updated: new Date().toISOString(), services: {}, trending: {}, logos: {} };
+const result = { updated: new Date().toISOString(), services: {}, trending: {}, logos: {}, names: {} };
+// Each app's own written logo, as TMDB supplies it. The name is checked, so a wrong number can never show the wrong logo.
+const NETWORKS = { netflix: [213], prime: [1024], disney: [2739], hulu: [453], apple: [2552], hbo: [3186, 6783], peacock: [3353], paramount: [4330], crunchyroll: [1112], starz: [318], hotstar: [3919, 5920], zee5: [2590], sonyliv: [2646] };
+const NAMED = { netflix: /^netflix$/i, prime: /^(amazon )?prime video$/i, disney: /^disney\+$/i, hulu: /^hulu$/i, apple: /^apple tv\+?$/i, hbo: /^(hbo )?max$/i, peacock: /^peacock$/i, paramount: /^paramount\+/i, crunchyroll: /^crunchyroll$/i, starz: /^starz$/i, hotstar: /hotstar/i, zee5: /^zee5$/i, sonyliv: /^sony ?liv$/i };
+for (const [id, tries] of Object.entries(NETWORKS)) for (const n of tries) {
+  const d = await get(`/network/${n}`, { append_to_response: 'images' }).catch(() => null);
+  console.log('network', n, id, d?.name, d?.logo_path);
+  if (!d || !NAMED[id].test((d.name || '').trim())) continue;
+  const wide = (d.images?.logos || []).filter(l => /png$/.test(l.file_path)).sort((a, b) => b.vote_average - a.vote_average)[0], path = wide?.file_path || d.logo_path;
+  if (path) { result.names[id] = [path.slice(1), +(wide?.aspect_ratio || 0).toFixed(2)]; break; }
+}
 for (const [kind, type] of [['movies', 'movie'], ['series', 'tv']]) {
   const known = {};
   for (const region of ['US', 'IN']) known[region] = (await get(`/watch/providers/${type}`, { watch_region: region })).results;
