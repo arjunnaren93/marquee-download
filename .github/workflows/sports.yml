@@ -1,0 +1,33 @@
+name: Refresh games and channels
+
+on:
+  schedule:
+    - cron: '23 1,4,7,10,13,15,17,19,21,23 * * *'
+  workflow_dispatch:
+  push:
+    paths: [sports.mjs, .github/workflows/sports.yml]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: data
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node sports.mjs
+      # Only the latest lists are kept, on their own branch. The other job's files stay as they are.
+      - run: |
+          [ -f out/slate.json ] || exit 0
+          url="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}"
+          git clone -q --depth 1 -b data "$url" keep || { mkdir keep && git -C keep init -q -b data; }
+          rm -rf keep/.git && cp out/*.json keep/ && cd keep && git init -q -b data && git add -A
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "Refresh lists"
+          git push -qf "$url" data

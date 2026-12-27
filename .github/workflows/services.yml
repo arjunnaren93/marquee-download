@@ -10,6 +10,9 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: data
+
 jobs:
   refresh:
     runs-on: ubuntu-latest
@@ -21,9 +24,11 @@ jobs:
       - run: node services.mjs
         env:
           TMDB_KEY: ${{ secrets.TMDB_KEY }}
-      # Keeps only the latest list, on its own branch.
+      # Only the latest lists are kept, on their own branch. The other job's files stay as they are.
       - run: |
           [ -f out/services.json ] || exit 0
-          cd out && git init -q -b data && git add services.json titles.json art.json
-          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "Refresh app lists"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" data
+          url="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}"
+          git clone -q --depth 1 -b data "$url" keep || { mkdir keep && git -C keep init -q -b data; }
+          rm -rf keep/.git && cp out/*.json keep/ && cd keep && git init -q -b data && git add -A
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "Refresh lists"
+          git push -qf "$url" data
