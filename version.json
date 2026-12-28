@@ -3,5 +3,23 @@
  "name": "1.1.74",
  "apk": "marquee-74.apk",
  "sha256": "87315e1a145939caba8f7c4ec44da3607d20105b6a7f9f94512e3f532d4391b5",
- "notes": "Home starts with the Top 10, then Keep watching and You may also like, picked from what you watch. Skip intro, and the next episode when the end titles start. When your team is about to play, a small notch shows it: Up twice to go there, Up twice to come back. Tap rewind for What did they say. Leave the TV alone for a few minutes and play Name that movie. On a Fire TV, restart it once after installing."
+ "notes": "A new Home, suggestions picked for you, Skip intro, and match reminders for your teams.",
+ "news": [
+  [
+   "A new Home",
+   "Top 10 first, then your shows and suggestions picked for you"
+  ],
+  [
+   "Skip intro",
+   "And the next episode when the end titles start"
+  ],
+  [
+   "Your team is about to play",
+   "A small notch shows it. Up twice goes there and back"
+  ],
+  [
+   "Name that movie",
+   "Leave the TV alone for a few minutes and play"
+  ]
+ ]
 }
