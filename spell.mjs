@@ -17,7 +17,7 @@ const SAME = {
   gntnews: 'goodnewstoday', wiontv: 'wion', picture: 'andpictures', andpicture: 'andpictures', starmovieselect: 'starmoviesselect', nickelodeonindia: 'nick', skyscifihorror: 'skycinemascifihorror',
   skycinemaskyfi: 'skycinemascifihorror', skymoviesdrama: 'skycinemadrama', skymoviespremiere: 'skycinemapremiere', premier: 'skycinemapremiere', starsport1eng: 'starsport1',
   starsport1english: 'starsport1', starsport2english: 'starsport2', sonysport1: 'sonyten1', sonysport2: 'sonyten2', sonysport3: 'sonyten3', sonysport4tamil: 'sonyten4', sonysport4telugu: 'sonyten4',
-  sonysport4: 'sonyten4', sonysport5: 'sonyten5', skysportcric: 'skysportcricket', skysport1: 'skysportmainevent', willowsport: 'willow2', willowtvhd: 'willow', eurosport1: 'eurosport',
+  sonysport4: 'sonyten4', sonysport5: 'sonyten5', skysportcric: 'skysportcricket', willowsport: 'willow2', willowtvhd: 'willow', eurosport1: 'eurosport',
   geotv: 'geoentertainment', '10peach': '10comedy', '10bold': '10drama', cnainternational: 'cna', channelnewsasia: 'cna', newsasia: 'cna', discoverychannel: 'discovery',
   skysportmainevents: 'skysportmainevent', skysortsf1: 'skysportf1', natgeowildlife: 'natgeowild', crimeinv: 'crimeandinvestigation', ci: 'crimeandinvestigation' };
 const FILL = /\b(hd|fhd|uhd|qhd|sd|4k|8k|hevc|raw|vip|h ?26[45]|60fps|50fps|1080p?|720p|2160p|backup|feed|live|channel|the|dt\d?|lq)\b/g;
