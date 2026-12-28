@@ -1,11 +1,10 @@
-// The next version of sports.mjs, tried on the early TV first. When it is good, it replaces sports.mjs.
+// Used only when sports.mjs fails: the same lists from fewer guides.
 // Lists every sport, league and team, the week's games with how big each one is, and which TV channels are showing them.
-// Scores and schedules: ESPN's public feed. Channel guides: open-epg.com and epgshare01.online.
+// Scores and schedules: ESPN's public feed. Channel guides: open-epg.com.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 import { Readable } from 'node:stream';
 import { createGunzip } from 'node:zlib';
-import { spell } from './spell.mjs';
 
 const FEED = 'https://site.api.espn.com/apis/site/v2/sports/', TABLES = 'https://site.api.espn.com/apis/v2/sports/';
 const CRICKET = 'https://site.web.api.espn.com/apis/v2/scoreboard/header?sport=cricket&region=in&lang=en';
@@ -175,10 +174,7 @@ async function cricket() {
 // ---------- which channels ----------
 const NICK = { 'manchester city': 'man city', 'manchester united': 'man united|man utd|man u', 'tottenham hotspur': 'tottenham|spurs', 'wolverhampton wanderers': 'wolves|wolverhampton', 'nottingham forest': 'nottm forest|forest', 'newcastle united': 'newcastle', 'brighton and hove albion': 'brighton', 'leeds united': 'leeds', 'west ham united': 'west ham', 'leicester city': 'leicester', 'ipswich town': 'ipswich', 'coventry city': 'coventry', 'hull city': 'hull',
   'sheffield united': 'sheff utd|sheffield utd', 'sheffield wednesday': 'sheff wed', 'norwich city': 'norwich', 'west bromwich albion': 'west brom', 'queens park rangers': 'qpr', 'atletico madrid': 'atletico|atl madrid|atl de madrid', 'athletic club': 'athletic bilbao|ath bilbao', 'real betis': 'betis', 'real sociedad': 'sociedad', 'celta vigo': 'celta', 'rayo vallecano': 'rayo', 'deportivo alaves': 'alaves', 'paris saint germain': 'psg|paris sg|paris', 'internazionale': 'inter|inter milan', 'ac milan': 'milan', 'as roma': 'roma', 'bayern munich': 'bayern|bayern munchen|fc bayern', 'borussia dortmund': 'dortmund', 'bayer leverkusen': 'leverkusen', 'borussia monchengladbach': 'gladbach|monchengladbach', 'rb leipzig': 'leipzig', 'eintracht frankfurt': 'frankfurt', 'marseille': 'olympique de marseille|olympique marseille', 'lyon': 'olympique lyonnais',
-  'los angeles clippers': 'la clippers', 'la clippers': 'los angeles clippers', 'united states': 'usa|usmnt', 'united states of america': 'usa',
-  'new zealand': 'nz', 'australia': 'aus', 'england': 'eng', 'india': 'ind', 'pakistan': 'pak', 'sri lanka': 'sri|slk', 'south africa': 'rsa', 'west indies': 'windies', 'bangladesh': 'ban|bgd', 'afghanistan': 'afg', 'ireland': 'ire', 'zimbabwe': 'zim',
-  'adelaide strikers': 'strikers|adelaide s', 'brisbane heat': 'heat|brisbane h', 'hobart hurricanes': 'hurricanes|hobart h', 'melbourne renegades': 'renegades|melbourne r', 'melbourne stars': 'stars|melbourne s', 'perth scorchers': 'scorchers|perth s', 'sydney sixers': 'sixers|sydney s', 'sydney thunder': 'thunder|sydney t',
-  'chennai super kings': 'csk', 'mumbai indians': 'mi v|v mi', 'royal challengers bengaluru': 'rcb', 'kolkata knight riders': 'kkr', 'sunrisers hyderabad': 'srh', 'delhi capitals': 'dc v|v dc', 'punjab kings': 'pbks', 'rajasthan royals': 'rr v|v rr', 'gujarat titans': 'gt v|v gt', 'lucknow super giants': 'lsg' };
+  'los angeles clippers': 'la clippers', 'la clippers': 'los angeles clippers', 'united states': 'usa|usmnt', 'united states of america': 'usa' };
 const names = new Map();
 function namesOf(kind, id) {
   const k = kind + id; if (names.has(k)) return names.get(k);
@@ -187,7 +183,7 @@ function namesOf(kind, id) {
   if (kind === 'soccer' || kind === 'cricket') { const bare = full.replace(/\b(afc|fc|cf|sc|ac|as|rc|ssc|cd|ud|sd|rcd|ca|club)\b/g, '').replace(/\s+/g, ' ').trim(); if (bare.length > 3) out.add(bare); for (const n of (NICK[bare] || NICK[full] || '').split('|')) if (n) out.add(n); }
   else for (const n of (NICK[full] || '').split('|')) if (n) out.add(n);
   const list = [...out]; if (/college/.test(kind)) list.push(norm(places[k] || ''));
-  const r = new RegExp('(?:^| )(?:' + [...new Set(list)].filter(x => x.length > 2 || x === 'nz').sort((a, b) => b.length - a.length).join('|') + ')(?= |$)');
+  const r = new RegExp('(?:^| )(?:' + [...new Set(list)].filter(x => x.length > 2).sort((a, b) => b.length - a.length).join('|') + ')(?= |$)');
   names.set(k, r); return r;
 }
 // Same city, different team: "Manchester United v Nottingham Forest" must not count for a Manchester City game. Full names take care of that.
@@ -197,25 +193,19 @@ const LOCAL = /^(ABC|NBC|CBS|FOX|CW|Telemundo|Univision|MyNetworkTV|UniMas)(?:([
 const stamp = s => Date.UTC(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6, 8), +s.slice(8, 10), +s.slice(10, 12)) - (s[15] ? (s[15] === '-' ? -1 : 1) * (+s.slice(16, 18) * 60 + +s.slice(18, 20)) * 60000 : 0);
 const plain = s => s.replace(/&apos;|&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
 async function guide(country, code, byHour, events) {
-  const second = /^[A-Z]/.test(country), r = await fetch(second ? `https://epgshare01.online/epgshare01/epg_ripper_${country}.xml.gz` : `https://www.open-epg.com/files/${country}.xml.gz`).catch(() => null); if (!r?.ok) { console.log('::warning::no guide for', country, r?.status); return; }
+  const r = await fetch(`https://www.open-epg.com/files/${country}.xml.gz`).catch(() => null); if (!r?.ok) { console.log('::warning::no guide for', country, r?.status); return; }
   const titles = {}; let n = 0, hits = 0;
   // One programme a line in these files, but don't count on it.
   let rest = '';
   const one = x => {
-    if (x.startsWith('<channel')) { const m = /id="([^"]+)"[^]*?<display-name[^>]*>([^<]*)/.exec(x); if (m) titles[m[1]] = plain(m[2]).replace(/\.[a-z]{2}\d?$/, ''); return; }
-    const a = /^[^>]*/.exec(x)[0], m = [0, 'start', 'stop', 'channel'].map(k => k && (new RegExp('\\b' + k + '="([^"]+)"').exec(a) || [])[1]); if (!m[1] || !m[2] || !m[3]) return;
+    if (x.startsWith('<channel')) { const m = /id="([^"]+)"[^]*?<display-name[^>]*>([^<]*)/.exec(x); if (m) titles[m[1]] = plain(m[2]).replace(/\.[a-z]{2}$/, ''); return; }
+    const m = /start="([^"]+)" stop="([^"]+)" channel="([^"]+)"/.exec(x); if (!m) return;
     n++; if (SKIP.test(m[3])) return;
     const from = stamp(m[1]), to = stamp(m[2]); if (to < NOW - 3600000 || from > NOW + 7 * DAY || to - from < 40 * 60000) return;
     const near = byHour.get(Math.floor(from / 3600000)), many = events.filter(g => from < (g.end || g.at + 4 * 3600000) && to > g.at + 20 * 60000 && from > g.at - 2 * 3600000); if (!near && !many.length) return;
     const title = plain(/<title[^>]*>([^<]*)/.exec(x)?.[1] || ''), sub = plain(/<sub-title[^>]*>([^<]*)/.exec(x)?.[1] || ''), desc = plain(/<desc[^>]*>([^<]*)/.exec(x)?.[1] || '');
     if (OLD.test(title) || OLD.test(sub)) return;
-    // The Australian guide says LIVE when it is, so anything else there is a repeat.
-    if (country === 'AU1' && !/^live/i.test(title)) return;
-    const head = norm(title + ' ' + sub), body = norm(desc.slice(0, 260)), put = (g, sure) => {
-      hits++; let key = m[3] + '|' + code;
-      // Both sources list the big channels, each with its own spelling. Keep one.
-      if (second && !g.on.has(key)) { const k = spell(titles[m[3]] || m[3]); for (const [o, v] of g.on) if (o.endsWith('|' + code) && spell(v[3]) === k) { key = o; break; } }
-      const old = g.on.get(key); if (old) old[4].push([from, to, sure]); else g.on.set(key, [from, to, sure, titles[m[3]] || m[3], [[from, to, sure]]]); };
+    const head = norm(title + ' ' + sub), body = norm(desc.slice(0, 260)), put = (g, sure) => { hits++; const key = m[3] + '|' + code, old = g.on.get(key); if (!old || sure > old[2]) g.on.set(key, [from, to, sure, titles[m[3]] || m[3]]); };
     for (const g of near || []) {
       if (from > g.at + 40 * 60000 || from < g.at - 150 * 60000 || (to < g.at + 60 * 60000)) continue;
       const kind = kindOf(g.path), h = namesOf(kind, g.home), a = namesOf(kind, g.away);
@@ -252,14 +242,9 @@ for (const g of games) {
   g.on = new Map(); g.match = match[g.path];
   if (g.match || g.end) events.push(g); else if (g.at > NOW - 5 * 3600000) for (let h = Math.floor(g.at / 3600000) - 3; h <= Math.floor(g.at / 3600000) + 1; h++) byHour.set(h, [...(byHour.get(h) || []), g]);
 }
-for (const [c, code] of [['unitedkingdom', 'uk'], ['india', 'in'], ['canada', 'ca'], ['australia', 'au'], ['unitedstates', 'us'], ['IN4', 'in'], ['AU1', 'au'], ['UK1', 'uk'], ['US2', 'us'], ['CA2', 'ca']]) await guide(c, code, byHour, events);
+for (const [c, code] of [['unitedkingdom', 'uk'], ['india', 'in'], ['canada', 'ca'], ['australia', 'au'], ['unitedstates', 'us']]) await guide(c, code, byHour, events);
 
 // ---------- write it small ----------
-// A day's play is listed session by session. Join them up over the breaks, and keep the stretch that is on now or next.
-for (const g of games) for (const [key, v] of g.on) {
-  const runs = []; for (const x of v[4].sort((a, b) => a[0] - b[0])) { const last = runs[runs.length - 1]; if (last && x[0] - last[1] < 75 * 60000) { last[1] = Math.max(last[1], x[1]); last[2] = Math.max(last[2], x[2]); } else runs.push([...x]); }
-  const best = runs.find(x => x[1] > NOW) || runs[runs.length - 1]; g.on.set(key, [best[0], best[1], best[2], v[3]]);
-}
 // A national network's listing can name several games at once, because each town gets a different one. That is only a maybe.
 const taken = new Map();
 for (const g of games) for (const [key, v] of g.on) if (!LOCAL.test(key.split('|')[0])) taken.set(key, [...(taken.get(key) || []), [g, v]]);
@@ -288,6 +273,7 @@ const slate = games.map((g, at) => {
   return row;
 });
 mkdirSync('out', { recursive: true });
-writeFileSync('out/slate-next.json', JSON.stringify({ updated: new Date().toISOString(), paths, channels, games: slate }));
+writeFileSync('out/leagues.json', JSON.stringify({ updated: new Date().toISOString(), sports: [...SPORTS.map(s => [s[0], s[1]])], leagues: leagues.map(l => [l.sport, l.path, l.name, l.care, l.logo, l.members, l.pick, l.event ? 1 : 0]), teams }));
+writeFileSync('out/slate.json', JSON.stringify({ updated: new Date().toISOString(), paths, channels, games: slate }));
 console.log(leagues.length, 'leagues', Object.values(teams).reduce((n, t) => n + Object.keys(t).length, 0), 'teams', games.length, 'games', games.filter(g => g.on.size).length, 'with channels');
 for (const l of leagues) { const g = games.filter(x => x.path === l.path && x.at > NOW - 3600000); if (g.length) console.log(l.name.padEnd(28), g.length, 'ahead,', g.filter(x => x.on.size).length, 'on a guide channel'); }
