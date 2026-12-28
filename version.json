@@ -15,11 +15,17 @@
   ],
   [
    "Your team is about to play",
-   "A small notch shows it. Up twice goes there and back"
+   "A small notch shows it, and Up twice takes you there"
   ],
   [
    "Name that movie",
    "Leave the TV alone for a few minutes and play"
   ]
- ]
+ ],
+ "early": {
+  "screens": 75,
+  "needs": 74,
+  "file": "screens-75.zip",
+  "signature": "s/5aylVKKAbHXnzoI7HsPZnfPL+KuuPOdaIC7uCzb1f/fD18qiYlavbgThHbnZTIUr8id62wbkD9PwYE4JLETS2sweEwpNoMZ7YLY74Ds20XNIfBtM0QM1Ch6Uy72248UxM9poGvVT8LNtwGZexrBTK0IowCXYDPY0DJGCHz1RKrSYMRe+TPV4p941F8Oi+PsxfGc7h4hcInNAKjgBMTD1SDbyEeMAGwCGX5sVKVChdEJGa3lp/yHtN7YTprw8hf171aR6xO18NYmtIsL3lCfBUJn8pfHfkuavsqAPtxwFWnel6k+ObMpaP9mLbq+ioY1QRkO6dlp+CNTW8PLFKv4w=="
+ }
 }
