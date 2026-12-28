@@ -1,17 +1,7 @@
 {
- "code": 29,
- "name": "1.1.29",
- "apk": "marquee-29.apk",
- "sha256": "442c0004e64dead583cae8d13688d1a31b0fa77e192f973cdd779d6ebcc7f6b4",
- "notes": "Scrolling fixed on Live TV, games skip channels that don't load, and it remembers the channel you switch to. On a Fire TV, restart it once after installing. Marquee's picture comes back to your home screen a few minutes later.",
- "screens": 31,
- "needs": 29,
- "file": "screens-31.zip",
- "signature": "jogGtF0t95wmBQf0xwrluTaGYcKuaQMPCGnl7JOOqyHh44ojOlr9b0qdeG73Obek8EToswVVgBRk4yN3IzM4vYsV7zeJiH+jDtoxfOHjkXWjK4eVJatc+0YE/lYilRRtNtkEO9dHJ8HgGFfCZNEoRndCasv/WY2+6Ye9utkXWiZ2G9x00Je8ZxCyzFxxylGe3nTfSZMZrUMePkGwufDHZdnYFdvPMTWRePLcJe9Ii+qSOmIvDHCznOCQcCQGrNOFKNvjH21f3gmlwH6m1ZU4Etmt5IC9y4qSFkh21nZFP2C5sKR7p6xG4MEYnH0QMIdTv7nrBNhDbM+zGbcSOgxZfw==",
- "early": {
-  "screens": 63,
-  "needs": 62,
-  "file": "screens-63.zip",
-  "signature": "hYhGPRyKksJ3a7c2QkhfjsJG4gYlkYyP6QKxyINDOgdzIX2uMBmCbLumIgBNC9ZVLP+Fd8KjURe2Fl6D+dCts5QeZazwGJ9L59PmRtWIL7vd3IlCyAxSXXP14nt1b3/BXZm4PIwxTocCcvbPX3TkU+qrYk50s2dVxKdXXIa20uzwNETFJPjyuWEhaW5MX4TUfWas+dip1YK8lojdmREnyHPiI4W3F2bZKSmYXIQzVNyG8MsRGM2nim0rP1jLS1bd5oNqVsJpQ3qZsS0KuSMthzKE6UYCUgldN9He+01rHjHezD+CJBIk4hBbhEHvwuyS3/mg56dXwc2iP6iOWJByYw=="
- }
+ "code": 63,
+ "name": "1.1.63",
+ "apk": "marquee-63.apk",
+ "sha256": "e8ccd77a8635ccf2ddad58494d82461cafbf4b9f616c5e49478eae34b2049067",
+ "notes": "New Search: films, shows, live channels, games and actors in one place, and you can speak. Press play/pause, then hold the mic button. Live TV is sorted by language, country and type, with a full guide and real logos. Games open the right channel more often. Pictures load faster. On a Fire TV, restart it once after installing."
 }
