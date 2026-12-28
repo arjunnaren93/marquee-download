@@ -31,6 +31,24 @@
   "name": "1.1.80",
   "apk": "marquee-80.apk",
   "sha256": "400cae4afd05831d9e004abffc456b04550ea604b964fda0227af3a31af328f7",
-  "notes": "It takes about a minute. Choose Update now, then press Install when your TV asks. On a Fire TV, restart it afterwards."
+  "notes": "It takes about a minute. Choose Update now, then press Install when your TV asks. On a Fire TV, restart it afterwards.",
+  "news": [
+   [
+    "A new opening",
+    "Our logo in glass, in real 4K on your TV"
+   ],
+   [
+    "Smaller buttons",
+    "Icons that say their name when you land on them"
+   ],
+   [
+    "Episodes in sight",
+    "They show as soon as you open a show"
+   ],
+   [
+    "Home",
+    "Suggestions and Your teams no longer show up twice"
+   ]
+  ]
  }
 }
