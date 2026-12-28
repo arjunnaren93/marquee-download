@@ -27,9 +27,9 @@ async function read([code, url]) {
   // Macedonia serves two lists, so fetch it once.
   if (SEEN.has(url)) return { ...SEEN.get(url), code };
   const r = await fetch(url).catch(() => null); if (!r?.ok) { console.log('::warning::no guide at', url, r?.status); return null; }
-  const names = {}, rows = new Map(); let rest = '';
+  const names = {}, icons = {}, rows = new Map(); let rest = '';
   const one = x => {
-    if (x.startsWith('<channel')) { const m = /id="([^"]+)"[^]*?<display-name[^>]*>([^<]*)/.exec(x); if (m) names[m[1]] = plain(m[2]).replace(/\.[a-z]{2}\d?$/, ''); return; }
+    if (x.startsWith('<channel')) { const m = /id="([^"]+)"[^]*?<display-name[^>]*>([^<]*)/.exec(x); if (m) { names[m[1]] = plain(m[2]).replace(/\.[a-z]{2}\d?$/, ''); const i = /<icon[^>]*src="(https?:[^"]+)"/.exec(x); if (i) icons[m[1]] = plain(i[1]); } return; }
     const a = /^[^>]*/.exec(x)[0], s = /start="([^"]+)"/.exec(a), e = /stop="([^"]+)"/.exec(a), c = /channel="([^"]+)"/.exec(a); if (!s || !e || !c) return;
     const from = stamp(s[1]), to = stamp(e[1]); if (!(to > FROM && from < TO && to > from)) return;
     const title = plain(/<title[^>]*>([^<]*)/.exec(x)?.[1]); if (!title || EMPTY.test(title)) return;
@@ -45,14 +45,17 @@ async function read([code, url]) {
       rest = rest.slice(at + (p ? 12 : 10)); from = 0;
     }
   }
-  SEEN.clear(); if (url.includes('macedonia')) SEEN.set(url, { url, names, rows });
-  return { code, url, names, rows };
+  SEEN.clear(); if (url.includes('macedonia')) SEEN.set(url, { url, names, icons, rows });
+  return { code, url, names, icons, rows };
 }
 function add(key, code, list) {
   if (key.length < 2) return false; const k = key + '|' + code; if (book.has(k)) return false; book.set(k, list); return true;
 }
+const pics = new Map(), picture = (key, code, url) => { if (!url || key.length < 2) return; const k = key + '|' + code, l = pics.get(k) || []; if (l.length < 2 && !l.includes(url)) pics.set(k, [...l, url]); };
 for (let i = 0; i < SOURCES.length; i += 3) for (const s of (await Promise.all(SOURCES.slice(i, i + 3).map(x => read(x).catch(e => (console.log('::warning::', x[1], e.message), null))))).filter(Boolean)) {
   let n = 0;
+  // A logo is worth having even when there is nothing listed for the channel.
+  if (!s.url.includes('unitedstates')) for (const id in s.icons) { const name = s.names[id] || id; if (!ADULT.test(name) && !NOISE.test(name)) picture(spell(clean(name)), s.code, s.icons[id]); }
   for (const [id, list] of s.rows) {
     const name = s.names[id] || id; if ((NOISE.test(name) && !s.url.includes('mjh.nz')) || ADULT.test(name) || ADULT.test(id)) continue;
     list.sort((a, b) => a[0] - b[0]); const rows = list.filter((e, i) => !i || e[0] >= list[i - 1][0] + 1);
@@ -90,3 +93,48 @@ for (const f in far) { const t = JSON.stringify({ base: BASE, at: NOW, channels:
 const known = {}; for (const k of book.keys()) { const i = k.lastIndexOf('|'); (known[k.slice(0, i)] ||= []).push(k.slice(i + 1)); }
 writeFileSync('out/guide/names.json', JSON.stringify({ at: NOW, names: Object.fromEntries(Object.entries(known).map(([k, v]) => [k, v.join()])) }));
 console.log(book.size, 'channels,', (total / 1e6).toFixed(1), 'MB in', PIECES, 'pieces, largest', Math.round(most / 1024), 'KB');
+
+// ---------- logos ----------
+// Links only, from iptv-org's open directory first and then from the guides. A wide, clear picture beats a small square one.
+const dir = await Promise.all(['channels', 'logos', 'feeds'].map(f => fetch(`https://iptv-org.github.io/api/${f}.json`).then(r => r.json()).catch(() => null)));
+const LAND = { UK: 'uk', GB: 'uk', IE: 'uk', RS: 'yu', HR: 'yu', BA: 'yu', ME: 'yu', MK: 'yu', SI: 'yu', XK: 'al', AE: 'ar', SA: 'ar', QA: 'ar', KW: 'ar', OM: 'ar', IQ: 'ar', SY: 'ar', LB: 'ar', EG: 'ar', MA: 'ar', DZ: 'ar', JO: 'ar', BH: 'ar', TN: 'ar', LY: 'ar', KE: 'za', NG: 'za', GH: 'za', ZM: 'za', UG: 'za', TT: 'cb', JM: 'cb', BB: 'cb', BD: 'in', CY: 'gr' };
+if (dir[0] && dir[1]) {
+  const best = new Map();
+  for (const l of dir[1]) {
+    if (!l.in_use || !/^https:/.test(l.url) || !/^(PNG|WebP|JPEG)$/.test(l.format) || /\.svg$/i.test(l.url)) continue;
+    const wide = l.width && l.height ? l.width / l.height : 1;
+    const score = (l.format === 'JPEG' ? -6 : 0) + (wide >= 1.2 && wide <= 5 ? 3 : wide < 0.8 ? -3 : 0) + (l.width >= 200 ? 1 : l.width ? -2 : 0) + (/imgur|wikimedia|tmsimg|jiotv|fubo/.test(l.url) ? 2 : 0) + (l.tags.includes('black') || l.tags.includes('dark') ? -2 : 0) + (l.feed ? -0.5 : 0) + (/wikia|ibb\.co/.test(l.url) ? -2 : 0);
+    const old = best.get(l.channel); if (!old || score > old[1]) best.set(l.channel, [l.url, score]);
+  }
+  const lands = new Set([...Object.values(LAND), 'us', 'in', 'ca', 'au', 'pk', ...Object.keys(abroad)]);
+  for (const c of dir[0]) {
+    const land = LAND[c.country] || c.country.toLowerCase(), b = best.get(c.id); if (!b || c.is_nsfw || !lands.has(land)) continue;
+    for (const n of [c.name, ...c.alt_names]) { const k = spell(clean(n)) + '|' + land; if (k.indexOf('|') > 1) { const l = (pics.get(k) || []).filter(u => u !== b[0]); if (!pics.has(k) || !pics.get(k).own) { const next = [b[0], ...l].slice(0, 2); next.own = true; pics.set(k, next); } } }
+  }
+}
+// What sort of channel each one is, and for India and Pakistan its language, for the filters in Live TV.
+if (dir[0]) {
+  const KIND = [['K', /kids|animation/], ['S', /sports/], ['N', /news|business|weather|legislative/], ['M', /movies/], ['U', /music/], ['R', /religious/], ['D', /documentary|science|education/], ['H', /shop/], ['L', /lifestyle|cooking|travel|auto|outdoor|relax/], ['E', /entertainment|series|general|comedy|classic|family|culture|public/]];
+  const lang = {}, kinds = {}; for (const f of dir[2] || []) if (f.languages?.length && (f.is_main || !lang[f.channel])) lang[f.channel] = f.languages[0];
+  for (const c of dir[0]) {
+    const land = LAND[c.country] || c.country.toLowerCase(); if (c.is_nsfw || !(abroad[land] || /^(us|uk|in|ca|au|pk)$/.test(land))) continue;
+    const said = c.categories.join(' '), k = KIND.find(x => x[1].test(said)); if (!k && !/^(in|pk)$/.test(land)) continue;
+    if (land === 'us' && /^[KW][A-Z0-9]{2,5}(-|$)/.test(c.name)) continue;
+    for (const n of [c.name, ...c.alt_names]) { const key = spell(clean(n)); if (key.length > 1) (kinds[key] ||= {})[land] ??= (k ? k[0] : '-') + (/^(in|pk)$/.test(land) && lang[c.id] ? lang[c.id] : ''); }
+  }
+  const t = JSON.stringify(Object.fromEntries(Object.entries(kinds).map(([k, v]) => [k, Object.entries(v).map(([l, x]) => l + x).join()])));
+  writeFileSync('out/guide/kinds.json', t); console.log(Object.keys(kinds).length, 'channels with a type,', Math.round(t.length / 1024), 'KB');
+}
+// The big networks, which the directory only has as drawings a TV page can't show.
+const W = 'https://upload.wikimedia.org/wikipedia/commons/thumb/';
+for (const [k, u] of [['abc|us', W + '2/2f/ABC-2021-LOGO.svg/250px-ABC-2021-LOGO.svg.png'], ['fox|us', W + 'c/c0/Fox_Broadcasting_Company_logo_%282019%29.svg/250px-Fox_Broadcasting_Company_logo_%282019%29.svg.png']]) pics.set(k, [u, ...(pics.get(k) || [])].slice(0, 2));
+const START = ['https://i.imgur.com/', 'https://images.open-epg.com/', 'https://upload.wikimedia.org/wikipedia/commons/', 'https://jiotvimages.cdn.jio.com/dare_images/images/', 'https://dtil.tmsimg.com/assets/', 'https://'];
+// Tiles are small, so ask for small pictures where the host can make them.
+const small = u => u.replace(/(commons\/thumb\/.*\/)(?:500|960|1280|1920)px-/, '$1250px-').replace(/\?lock=720x540$/, '?w=240&h=180').replace(/^https:\/\/github\.com\/([^/]+\/[^/]+)\/blob\/([^?]+)\?raw=true$/, 'https://raw.githubusercontent.com/$1/$2');
+const short = v => { const u = small(v); const i = START.findIndex(p => u.startsWith(p)); return i < 0 ? '' : i + u.slice(START[i].length); };
+if (pics.size > 3000) {
+  const parts = Array.from({ length: 64 }, () => ({})); let have = 0;
+  for (const [k, l] of pics) { const i = k.lastIndexOf('|'), key = k.slice(0, i), list = l.map(short).filter(Boolean); if (list.length) { have++; (parts[hash(key) % 64][key] ||= {})[k.slice(i + 1)] = list; } }
+  mkdirSync('out/guide/logos', { recursive: true }); let size = 0; parts.forEach((p, i) => { const t = JSON.stringify({ from: START, logos: p }); size += t.length; writeFileSync(`out/guide/logos/${i}.json`, t); });
+  console.log(have, 'logos,', (size / 1e6).toFixed(1), 'MB');
+}
