@@ -44,7 +44,7 @@ for (const [letter, type, when, sign] of [['m', 'movie', 'primary_release_year',
     const y = (x.release_date || x.first_air_date || '').slice(0, 4); if (!x.poster_path) continue;
     for (const t of new Set([keyOf(x.title || x.name || ''), keyOf(x.original_title || x.original_name || '')])) if (t) {
       // By popularity, so if two share a name and year the better known one wins.
-      const all = posters[slot(letter + t)][letter + t] ??= {}; all[y] = [x.poster_path.slice(1), x.original_language]; art++;
+      const all = posters[slot(letter + t)][letter + t] ??= {}; all[y] = [x.poster_path.slice(1), x.original_language, x.id]; art++;
     }
   }
   await each([...wanted.values()], 24, async x => {
