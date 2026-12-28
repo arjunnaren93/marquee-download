@@ -5,7 +5,7 @@ on:
     - cron: '23 1,4,7,10,13,15,17,19,21,23 * * *'
   workflow_dispatch:
   push:
-    paths: [sports.mjs, .github/workflows/sports.yml]
+    paths: [sports.mjs, sports-next.mjs, spell.mjs, .github/workflows/sports.yml]
 
 permissions:
   contents: write
@@ -23,6 +23,9 @@ jobs:
         with:
           node-version: 22
       - run: node sports.mjs
+      # Being tried out. If it breaks, the real lists still go out.
+      - run: node --max-old-space-size=6000 sports-next.mjs
+        continue-on-error: true
       # Only the latest lists are kept, on their own branch. The other job's files stay as they are.
       - run: |
           [ -f out/slate.json ] || exit 0
