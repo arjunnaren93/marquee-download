@@ -1,5 +1,6 @@
 // Two things search needs, in small pieces so a TV only fetches the piece it is looking at:
-// posters/<0-127>.json, TMDB posters by title, and people/<two letters>.json, which films and shows each person is in.
+// posters/<0-127>.json, TMDB posters by title, people/<two letters>.json, which films and shows each person is in,
+// and like/<0-127>.json, what people who liked a title also liked.
 import { mkdirSync, writeFileSync } from 'node:fs';
 
 const KEY = (process.env.TMDB_KEY || '').trim();
@@ -24,7 +25,7 @@ const plain = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCas
 const keyOf = t => plain(t).replace(/^the /, '').replace(/ /g, '');
 const slot = k => { let h = 0; for (let i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) >>> 0; return h % 128; };
 
-const now = new Date().getFullYear(), posters = Array.from({ length: 128 }, () => ({})), people = new Map();
+const now = new Date().getFullYear(), posters = Array.from({ length: 128 }, () => ({})), people = new Map(), likes = Array.from({ length: 128 }, () => ({}));
 for (const [letter, type, when, sign] of [['m', 'movie', 'primary_release_year', 'primary_release_date'], ['s', 'tv', 'first_air_date_year', 'first_air_date']]) {
   const seen = new Map(), wanted = new Map(), jobs = [];
   const LANGS = [['ml', 25], ['hi', 30], ['ta', 25], ['te', 25], ['kn', 12], ['bn', 8], ['pa', 8], ['en', 200]];
@@ -48,8 +49,11 @@ for (const [letter, type, when, sign] of [['m', 'movie', 'primary_release_year',
     }
   }
   await each([...wanted.values()], 24, async x => {
-    const d = await get(`/${type}/${x.id}/${type === 'tv' ? 'aggregate_credits' : 'credits'}`); if (!d) return;
+    const who = type === 'tv' ? 'aggregate_credits' : 'credits', all = await get(`/${type}/${x.id}`, { append_to_response: who + ',recommendations' }); if (!all) return;
+    const d = all[who] || {};
     const y = (x.release_date || x.first_air_date || '').slice(0, 4), k = keyOf(x.title || x.name || ''); if (!k) return;
+    const also = (all.recommendations?.results || []).slice(0, 20).map(o => { const n = keyOf(o.title || o.name || ''); return n && (o.media_type === 'tv' || (!o.media_type && type === 'tv') ? 's' : 'm') + n + '|' + (o.release_date || o.first_air_date || '').slice(0, 4); }).filter(Boolean);
+    if (also.length) (likes[slot(letter + k)][letter + k] ??= {})[y] = also;
     for (const c of [...(d.cast || []).slice(0, 10), ...(d.crew || []).filter(c => c.job === 'Director')]) {
       const p = people.get(c.id) || { n: c.name, l: new Map() }; people.set(c.id, p); p.l.set(letter + k + '|' + y, x.vote_count);
     }
@@ -61,7 +65,8 @@ for (const p of people.values()) {
   const n = plain(p.n || ''), l = [...p.l].sort((a, b) => b[1] - a[1]).slice(0, 80).map(x => x[0]); if (l.length < 2 || !n) continue;
   for (const f of new Set(n.split(' ').map(w => w.slice(0, 2)))) if (/^[a-z]{2}$/.test(f)) (who[f] ??= []).push([p.n, l]);
 }
-mkdirSync('out/posters', { recursive: true }); mkdirSync('out/people', { recursive: true });
+mkdirSync('out/posters', { recursive: true }); mkdirSync('out/people', { recursive: true }); mkdirSync('out/like', { recursive: true });
+likes.forEach((p, i) => writeFileSync(`out/like/${i}.json`, JSON.stringify(p))); console.log('likes', likes.reduce((n, p) => n + Object.keys(p).length, 0), 'bytes a piece', Math.round(likes.reduce((n, p) => n + JSON.stringify(p).length, 0) / 128));
 posters.forEach((p, i) => writeFileSync(`out/posters/${i}.json`, JSON.stringify(p)));
 let most = 0; for (const [f, l] of Object.entries(who)) { const s = JSON.stringify(l.sort((a, b) => b[1].length - a[1].length)); most = Math.max(most, s.length); writeFileSync(`out/people/${f}.json`, s); }
 console.log('people', people.size, 'files', Object.keys(who).length, 'largest', most);
