@@ -9,10 +9,10 @@
  "file": "screens-64.zip",
  "signature": "JUhGyZJeGfyHEEW84u7cphLxa/0BETMMi4+r0vq+roglJY9WiPECDSnsycbduo2pzITiJmCs90D5kDZSkVtpUNBwfs5yuwsOx8Z4bDxoW5oi4T5DGrI17Weq70P4m27Y+FvVgh0oTxBao9yP9sOV7FoUOWCX3Y3hHUQYevYVZYOjwkNHSGnBWfWn/mQIb9Sz70mO+d7XT+0/KXs7CgkXeE6GvoHYIc9z7cvHn1Ez5YaQX0w/RkBcLmVkykd7gAn443xDabCVsGUIIlSXSgvu/LyNtIFN5e7eAcxN+YIUrhNoQjrrxV/TAvOdz4gYrra6795kfip2JKQHzqoamFj7Xw==",
  "early": {
-  "code": 68,
-  "name": "1.1.68",
-  "apk": "marquee-68.apk",
-  "sha256": "b01b7401ee219c12a3182024b48f8b4053bbd7f4355c23ebbda76efa217bb447",
-  "notes": "The next episode card shows up when the end titles start, smaller, in the bottom right corner, with a photo and a countdown ring. There is a Skip intro button for shows and movies, and Skip recap for shows."
+  "code": 73,
+  "name": "1.1.73",
+  "apk": "marquee-73.apk",
+  "sha256": "398639af67dca83cf2612544fd1d8fd5985cda0faf942a331abb46fc896d4f40",
+  "notes": "Home starts with the Top 10, then Keep watching and You may also like. A small notch shows when your team is about to play, and Up twice takes you there and back. Rewind once for What did they say. Movies say when they end. Shows you follow say when there is a new episode. End titles bring up the next one, and intros can be skipped."
  }
 }
