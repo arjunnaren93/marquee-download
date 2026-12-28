@@ -1,18 +1,7 @@
 {
- "code": 62,
- "name": "1.1.64",
- "apk": "marquee-64.apk",
- "sha256": "dd630d658aa7afeb8f3cedfa6ad4d4e4c21d84357d9650d00ddd1dc0270294ed",
- "notes": "New Search: films, shows, live channels, games and actors in one place, and you can speak. Press play/pause, then hold the mic button. Live TV is sorted by language, country and type, with a full guide and real logos. Games open the right channel more often. Pictures load faster. On a Fire TV, restart it once after installing.",
- "screens": 64,
- "needs": 62,
- "file": "screens-64.zip",
- "signature": "JUhGyZJeGfyHEEW84u7cphLxa/0BETMMi4+r0vq+roglJY9WiPECDSnsycbduo2pzITiJmCs90D5kDZSkVtpUNBwfs5yuwsOx8Z4bDxoW5oi4T5DGrI17Weq70P4m27Y+FvVgh0oTxBao9yP9sOV7FoUOWCX3Y3hHUQYevYVZYOjwkNHSGnBWfWn/mQIb9Sz70mO+d7XT+0/KXs7CgkXeE6GvoHYIc9z7cvHn1Ez5YaQX0w/RkBcLmVkykd7gAn443xDabCVsGUIIlSXSgvu/LyNtIFN5e7eAcxN+YIUrhNoQjrrxV/TAvOdz4gYrra6795kfip2JKQHzqoamFj7Xw==",
- "early": {
-  "code": 73,
-  "name": "1.1.73",
-  "apk": "marquee-73.apk",
-  "sha256": "398639af67dca83cf2612544fd1d8fd5985cda0faf942a331abb46fc896d4f40",
-  "notes": "Home starts with the Top 10, then Keep watching and You may also like. A small notch shows when your team is about to play, and Up twice takes you there and back. Rewind once for What did they say. Movies say when they end. Shows you follow say when there is a new episode. End titles bring up the next one, and intros can be skipped."
- }
+ "code": 74,
+ "name": "1.1.74",
+ "apk": "marquee-74.apk",
+ "sha256": "87315e1a145939caba8f7c4ec44da3607d20105b6a7f9f94512e3f532d4391b5",
+ "notes": "Home starts with the Top 10, then Keep watching and You may also like, picked from what you watch. Skip intro, and the next episode when the end titles start. When your team is about to play, a small notch shows it: Up twice to go there, Up twice to come back. Tap rewind for What did they say. Leave the TV alone for a few minutes and play Name that movie. On a Fire TV, restart it once after installing."
 }
