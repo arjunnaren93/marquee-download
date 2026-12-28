@@ -3,14 +3,17 @@
 import { mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { createGunzip } from 'node:zlib';
 import { Readable } from 'node:stream';
-import { spell } from './spell.mjs';
+import { spell, clean } from './spell.mjs';
 const NOW = Date.now(), MIN = 60000, FROM = NOW - 60 * MIN, TO = NOW + 30 * 60 * MIN, PIECES = 256, BASE = Math.floor(NOW / 86400000) * 1440;
 const share = f => `https://epgshare01.online/epgshare01/epg_ripper_${f}.xml.gz`, open = f => `https://www.open-epg.com/files/${f}.xml.gz`, free = f => `https://i.mjh.nz/${f}.xml.gz`;
 // Best first: the earlier source wins when both list a channel.
 const SOURCES = [['us', share('US2')], ['us', open('unitedstates')], ['uk', open('unitedkingdom')], ['uk', share('UK1')], ['in', open('india')], ['in', share('IN4')], ['in', share('IN1')], ['ca', share('CA2')], ['ca', open('canada')], ['au', share('AU1')], ['au', open('australia')], ['au', 'https://epg.pw/xmltv/epg_AU.xml.gz'],
   ['pk', open('pakistan')], ['us', free('PlutoTV/us')], ['us', free('SamsungTVPlus/us')], ['us', free('Plex/us')], ['in', free('SamsungTVPlus/in')]];
+// Countries that come in their own small files, titles only. Everyone else shares the main ones.
+const abroad = { nz: ['newzealand'], za: ['ZA1', 'southafrica', 'KE1', 'uganda'], dk: ['denmark'], no: ['norway'], fi: ['finland'], se: ['sweden'], de: ['germany', 'DE1'], fr: ['france'], it: ['italy'], pt: ['portugal'], nl: ['netherlands'], at: ['austria', 'AT1'], cz: ['czech'], pl: ['poland'], ro: ['romania'], bg: ['bulgaria', 'BG1'], gr: ['greece', 'GR1'], al: ['albania', 'macedonia'], yu: ['croatia', 'serbia', 'macedonia', 'slovenia'], tr: ['turkey'], ru: ['russia'], il: ['israel'], id: ['indonesia', 'ID1'], ph: ['philippines', 'PH2', 'PH'], br: ['brazil', 'BR2'], ar: ['uae', 'qatar', 'egypt'], cb: ['trinidad', 'jamaica'] };
+for (const c in abroad) for (const f of abroad[c]) SOURCES.push([c, /^(RU|PH)$/.test(f) ? `https://epg.pw/xmltv/epg_${f}.xml.gz` : /^[A-Z]/.test(f) ? share(f) : open(f)]);
 const NOISE = /^(V\d?|VIG|SXM|DKO|ART|PLUTO|RTV|UK|HC|PRMTV|PARAMOUNT\+?|PEACOCK(TV)?|PR|BOSSDUMMY|N[A-Z]{2,4}|MILB|MLB|MLS|WNBA|AHL|ECHL|SPHL|UFL|EPL|EFL|SPFL|LALIGA|UCL|WHL|OHL|QMJHL|PROSPECTLEAGUE) - |radio|recharge|^home channel|event ?\d+$|^P\+|^espn play|league pass|center ice \d|extra innings|^[KW]\d\d|^24\/7|^stingray|^music choice/i;
-const ADULT = /\b(adult|xxx|playboy|hustler|brazzers|bang u|studio 66|xpanded|penthouse|vivid|babe|babenation|dorcel|redlight)\b|girl girl/i;
+const ADULT = /porn|erox|\b(adult|sex\w*|xtsy|babes|penthouse|xxx|playboy|hustler|brazzers|bang u|studio 66|xpanded|penthouse|vivid|babe|babenation|dorcel|redlight)\b|girl girl/i;
 const EMPTY = /^(no (event|game|match|program|programme|info|information|data)|to be announced|tba|tbd|sign(ing)? ?off|off air|n\/a|null$|unknown|program(me)?( info)?$|next (game|match):)/i;
 // "CBS KIRO Seattle WA"
 const LOCAL = /^(ABC|NBC|CBS|FOX|CW|PBS) ([KW][A-Z]{2,3})(?:-?DT\d?)? (.+?),? ([A-Z]{2})$/, NEAR = /^(ABC|NBC|CBS|FOX|CW|PBS) (.+?), ([A-Z]{2})$/;
@@ -19,7 +22,10 @@ const plain = s => (s || '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace
 const cut = (s, n) => s.length <= n ? s : s.slice(0, n).replace(/\s+\S*$/, '') + '…';
 const near = [], alias = new Map(), book = new Map(), report = [];
 
+const SEEN = new Map();
 async function read([code, url]) {
+  // Macedonia serves two lists, so fetch it once.
+  if (SEEN.has(url)) return { ...SEEN.get(url), code };
   const r = await fetch(url).catch(() => null); if (!r?.ok) { console.log('::warning::no guide at', url, r?.status); return null; }
   const names = {}, rows = new Map(); let rest = '';
   const one = x => {
@@ -39,6 +45,7 @@ async function read([code, url]) {
       rest = rest.slice(at + (p ? 12 : 10)); from = 0;
     }
   }
+  SEEN.clear(); if (url.includes('macedonia')) SEEN.set(url, { url, names, rows });
   return { code, url, names, rows };
 }
 function add(key, code, list) {
@@ -63,7 +70,9 @@ for (let i = 0; i < SOURCES.length; i += 3) for (const s of (await Promise.all(S
     }
     // Thousands of small stations, side channels and bare codes are more than a stick needs.
     if (s.url.includes('unitedstates') && (/^[KW][A-Z]{2,3}\b|\b[KW][A-Z]{2,3}[- ]?(DT|LD|CD|TV)?\d*\b.* [A-Z]{2}$|, [A-Z]{2}\b|^[A-Z0-9]{4,9}$/.test(name) && !/^(ESPN[2U]?|HBO|MSNBC|CNBC|HGTV|BRAVO|NEWSMAX|ESPNEWS|CSPAN\d?|MTV\d?)$/.test(name))) continue;
-    if (add(spell(name), s.code, rows)) n++;
+    // beIN's own list spells itself in file names.
+    const said = /bein_|alkass_/i.test(name) ? name.replace(/_/g, ' ').replace(/new |digital|mono.*$/gi, ' ').replace(/ (AR|EN)\b.*/, ' ').replace(/sports ?(\d) ?(english|french)/i, 'SPORTS $2 $1') : name;
+    if (add(spell(clean(said)), s.code, abroad[s.code] ? rows.filter(e => e[0] + BASE < NOW / MIN + 26 * 60).map(e => e.slice(0, 3)) : rows)) n++;
   }
   report.push(`${s.url.split('/').slice(-2).join('/')}: ${s.rows.size} channels with listings, ${n} used`);
 }
@@ -72,10 +81,12 @@ for (const [k, call] of alias) if (!book.has(k + '|us')) book.set(k + '|us', cal
 console.log(report.join('\n'));
 if (book.size < 800) { console.log('::warning::Too little came back, so the old guide stays.'); process.exit(0); }
 const pieces = Array.from({ length: PIECES }, () => ({})), hash = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return h % PIECES; };
-for (const [k, list] of book) { const i = k.lastIndexOf('|'), key = k.slice(0, i); (pieces[hash(key)][key] ||= {})[k.slice(i + 1)] = typeof list === 'string' ? list : list.map(e => e[3] ? e : e.slice(0, 3)); }
+const far = {};
+for (const [k, list] of book) { const i = k.lastIndexOf('|'), key = k.slice(0, i), at = k.slice(i + 1); (abroad[at] ? ((far[at + '-' + hash(key) % 8] ||= {})[key] ||= {}) : (pieces[hash(key)][key] ||= {}))[k.slice(i + 1)] = typeof list === 'string' ? list : list.map(e => e[3] ? e : e.slice(0, 3)); }
 rmSync('out/guide', { recursive: true, force: true }); mkdirSync('out/guide', { recursive: true });
 let total = 0, most = 0; pieces.forEach((p, i) => { const s = JSON.stringify({ base: BASE, at: NOW, channels: p }); total += s.length; most = Math.max(most, s.length); writeFileSync(`out/guide/${i}.json`, s); });
 // Every channel there is a listing for, so a TV can tell how much of its own list is covered.
+for (const f in far) { const t = JSON.stringify({ base: BASE, at: NOW, channels: far[f] }); total += t.length; most = Math.max(most, t.length); writeFileSync(`out/guide/${f}.json`, t); }
 const known = {}; for (const k of book.keys()) { const i = k.lastIndexOf('|'); (known[k.slice(0, i)] ||= []).push(k.slice(i + 1)); }
 writeFileSync('out/guide/names.json', JSON.stringify({ at: NOW, names: Object.fromEntries(Object.entries(known).map(([k, v]) => [k, v.join()])) }));
 console.log(book.size, 'channels,', (total / 1e6).toFixed(1), 'MB in', PIECES, 'pieces, largest', Math.round(most / 1024), 'KB');
