@@ -27,16 +27,10 @@
  "file": "screens-75.zip",
  "signature": "s/5aylVKKAbHXnzoI7HsPZnfPL+KuuPOdaIC7uCzb1f/fD18qiYlavbgThHbnZTIUr8id62wbkD9PwYE4JLETS2sweEwpNoMZ7YLY74Ds20XNIfBtM0QM1Ch6Uy72248UxM9poGvVT8LNtwGZexrBTK0IowCXYDPY0DJGCHz1RKrSYMRe+TPV4p941F8Oi+PsxfGc7h4hcInNAKjgBMTD1SDbyEeMAGwCGX5sVKVChdEJGa3lp/yHtN7YTprw8hf171aR6xO18NYmtIsL3lCfBUJn8pfHfkuavsqAPtxwFWnel6k+ObMpaP9mLbq+ioY1QRkO6dlp+CNTW8PLFKv4w==",
  "early": {
-  "screens": 76,
-  "needs": 74,
-  "file": "screens-76.zip",
-  "signature": "DKY7F1uOYzpptSiIQqbi55O7OvOiVEzpFZJgIvyXpuCMB7exd+EglXAr2fRkqvvLQKoGfN3GIfe9o2NzBKgkNkyiAaJu7l4oqzAOwletLWwTGmMPHvotffK+AI4miWC7MYlETKoJHT+uQ1C5mwfTisQhKQ421vZC0jLQur2NbzRtK5LDw97DHgU7QlBFH+NfPpaWW+V+91E7+Vm1t3aj2tFGevmBRQ2y41c/6yLBMZW7HxAA4DXuNXEn/u33YcIaREnnU7uFPl6NjMc9ZgdVLY5Scvm5h9vTXyyeMSh/3SEOCo60mXD1hxc4VlOn9usUjXgdnXSVi+YNJjln54Rq8g==",
-  "notes": "It takes about a minute. Choose Update now, then press Install when your TV asks. On a Fire TV, restart it afterwards.",
-  "news": [
-   [
-    "Home",
-    "Suggestions and Your teams no longer show up twice"
-   ]
-  ]
+  "code": 80,
+  "name": "1.1.80",
+  "apk": "marquee-80.apk",
+  "sha256": "400cae4afd05831d9e004abffc456b04550ea604b964fda0227af3a31af328f7",
+  "notes": "It takes about a minute. Choose Update now, then press Install when your TV asks. On a Fire TV, restart it afterwards."
  }
 }
