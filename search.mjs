@@ -1,0 +1,68 @@
+// Two things search needs, in small pieces so a TV only fetches the piece it is looking at:
+// posters/<0-127>.json, TMDB posters by title, and people/<two letters>.json, which films and shows each person is in.
+import { mkdirSync, writeFileSync } from 'node:fs';
+
+const KEY = (process.env.TMDB_KEY || '').trim();
+if (!KEY) process.exit(0);
+let asked = 0, failed = 0;
+async function get(path, params = {}) {
+  const url = new URL('https://api.themoviedb.org/3' + path), bearer = KEY.length > 60;
+  for (const [k, v] of Object.entries(params)) url.searchParams.set(k, v);
+  if (!bearer) url.searchParams.set('api_key', KEY);
+  for (let tries = 1; ; tries++) {
+    const r = await fetch(url, bearer ? { headers: { Authorization: `Bearer ${KEY}` } } : {}).catch(() => null);
+    asked++;
+    if (r?.ok) return r.json();
+    if (r?.status === 401) throw new Error('TMDB did not accept the key');
+    if (tries === 5) { failed++; return null; }
+    await new Promise(f => setTimeout(f, 1500 * tries));
+  }
+}
+async function each(list, most, job) { let next = 0; await Promise.all(Array.from({ length: most }, async () => { while (next < list.length) await job(list[next++]); })); }
+// Both must match the app.
+const plain = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&/g, ' and ').replace(/['’`]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+const keyOf = t => plain(t).replace(/^the /, '').replace(/ /g, '');
+const slot = k => { let h = 0; for (let i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) >>> 0; return h % 128; };
+
+const now = new Date().getFullYear(), posters = Array.from({ length: 128 }, () => ({})), people = new Map();
+for (const [letter, type, when, sign] of [['m', 'movie', 'primary_release_year', 'primary_release_date'], ['s', 'tv', 'first_air_date_year', 'first_air_date']]) {
+  const seen = new Map(), wanted = new Map(), jobs = [];
+  const LANGS = [['ml', 25], ['hi', 30], ['ta', 25], ['te', 25], ['kn', 12], ['bn', 8], ['pa', 8], ['en', 200]];
+  // The best known of each language, for who is in what.
+  for (const [l, pages] of LANGS) for (let p = 1; p <= (type === 'tv' ? Math.ceil(pages / 2) : pages); p++) jobs.push({ who: true, q: { with_original_language: l, sort_by: 'vote_count.desc', page: p } }, { q: { with_original_language: l, sort_by: 'popularity.desc', page: p } });
+  for (let p = 1; p <= 150; p++) jobs.push({ who: p <= 60, q: { sort_by: 'popularity.desc', page: p } });
+  // Then the most watched of every year, for posters.
+  for (let y = now + 1; y >= 1950; y--) for (let p = 1; p <= (y >= 2010 ? 50 : y >= 1990 ? 25 : 8); p++) jobs.push({ y, p, q: { [when]: y, sort_by: 'popularity.desc', page: p } });
+  const last = {};
+  await each(jobs, 20, async j => {
+    if (j.y && last[j.y] < j.p) return;
+    const d = await get(`/discover/${type}`, j.q); if (!d) return; if (j.y) last[j.y] = Math.min(last[j.y] ?? 500, d.total_pages);
+    for (const x of d.results) { seen.set(x.id, x); if (j.who) wanted.set(x.id, x); }
+  });
+  let art = 0;
+  for (const x of [...seen.values()].sort((a, b) => a.popularity - b.popularity)) {
+    const y = (x.release_date || x.first_air_date || '').slice(0, 4); if (!x.poster_path) continue;
+    for (const t of new Set([keyOf(x.title || x.name || ''), keyOf(x.original_title || x.original_name || '')])) if (t) {
+      // By popularity, so if two share a name and year the better known one wins.
+      const all = posters[slot(letter + t)][letter + t] ??= {}; all[y] = [x.poster_path.slice(1), x.original_language]; art++;
+    }
+  }
+  await each([...wanted.values()], 24, async x => {
+    const d = await get(`/${type}/${x.id}/${type === 'tv' ? 'aggregate_credits' : 'credits'}`); if (!d) return;
+    const y = (x.release_date || x.first_air_date || '').slice(0, 4), k = keyOf(x.title || x.name || ''); if (!k) return;
+    for (const c of [...(d.cast || []).slice(0, 10), ...(d.crew || []).filter(c => c.job === 'Director')]) {
+      const p = people.get(c.id) || { n: c.name, l: new Map() }; people.set(c.id, p); p.l.set(letter + k + '|' + y, x.vote_count);
+    }
+  });
+  console.log(type, 'titles', seen.size, 'posters', art, 'credits from', wanted.size, 'asked', asked, 'failed', failed);
+}
+const who = {};
+for (const p of people.values()) {
+  const n = plain(p.n || ''), l = [...p.l].sort((a, b) => b[1] - a[1]).slice(0, 80).map(x => x[0]); if (l.length < 2 || !n) continue;
+  for (const f of new Set(n.split(' ').map(w => w.slice(0, 2)))) if (/^[a-z]{2}$/.test(f)) (who[f] ??= []).push([p.n, l]);
+}
+mkdirSync('out/posters', { recursive: true }); mkdirSync('out/people', { recursive: true });
+posters.forEach((p, i) => writeFileSync(`out/posters/${i}.json`, JSON.stringify(p)));
+let most = 0; for (const [f, l] of Object.entries(who)) { const s = JSON.stringify(l.sort((a, b) => b[1].length - a[1].length)); most = Math.max(most, s.length); writeFileSync(`out/people/${f}.json`, s); }
+console.log('people', people.size, 'files', Object.keys(who).length, 'largest', most);
+for (const n of ['Mohanlal', 'Fahadh Faasil', 'Tom Hanks', 'Shah Rukh Khan']) console.log(n, [...people.values()].filter(p => p.n === n).map(p => p.l.size));
