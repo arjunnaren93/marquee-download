@@ -27,28 +27,10 @@
  "file": "screens-75.zip",
  "signature": "s/5aylVKKAbHXnzoI7HsPZnfPL+KuuPOdaIC7uCzb1f/fD18qiYlavbgThHbnZTIUr8id62wbkD9PwYE4JLETS2sweEwpNoMZ7YLY74Ds20XNIfBtM0QM1Ch6Uy72248UxM9poGvVT8LNtwGZexrBTK0IowCXYDPY0DJGCHz1RKrSYMRe+TPV4p941F8Oi+PsxfGc7h4hcInNAKjgBMTD1SDbyEeMAGwCGX5sVKVChdEJGa3lp/yHtN7YTprw8hf171aR6xO18NYmtIsL3lCfBUJn8pfHfkuavsqAPtxwFWnel6k+ObMpaP9mLbq+ioY1QRkO6dlp+CNTW8PLFKv4w==",
  "early": {
-  "code": 97,
-  "name": "1.1.97",
-  "apk": "marquee-97.apk",
-  "sha256": "95fcbf964036ffcbc81d093f12daa813585ba55df833129492f5247becf9c7e2",
-  "notes": "It takes about a minute. Choose Update now, then press Install when your TV asks. On a Fire TV, restart it afterwards.",
-  "news": [
-   [
-    "The right channel for the match",
-    "Marquee reads the scoreboard, and moves on by itself if a different game is on"
-   ],
-   [
-    "Live previews",
-    "Rest on a live match anywhere and it starts playing"
-   ],
-   [
-    "Browse opens again",
-    "So do Movies and Series inside each app"
-   ],
-   [
-    "Your own teams",
-    "Sports asks once whether the teams on this TV are yours"
-   ]
-  ]
+  "code": 100,
+  "name": "1.1.100",
+  "apk": "marquee-100.apk",
+  "sha256": "9359e7d240707c2122b6a318db52f6ce6838507ba9fc9f0aaaf7b2f914ca16fa",
+  "notes": "It takes about a minute. Choose Update now, then press Install when your TV asks. On a Fire TV, restart it afterwards."
  }
 }
