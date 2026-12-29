@@ -27,9 +27,11 @@
   ]
  ],
  "early": {
-  "screens": 108,
-  "needs": 107,
-  "file": "screens-108.zip",
-  "signature": "XTAkKVHHW9e7qgytyo9MOdl154PgHpgFm5tl3LbYv1gkENcsIQm9orJp5g6Yws2fxcvhKEF8Iqs6Z18fUeA9rwBh1wuEFFuPnUgSAN+RcoN9V4RPYOFVXTIaKpyNpq3i/Ix3zdN6+CMC1+6oUOqiwsPPIzPWTVkc+iCsOolPONXVpxND2eKCa3VfzecFkSZojZlBAri7bcBcqxOrbG99jol0ePzzxNJBHw2Arza5WJSRZ7njq09nH58Zf1yB9Ky7biUuZUPB149t8W/5nsnLVFlupiAgxaDVSeRzNpl3zHCKDuiFakQSZJmVAHm7IxFMsGwXdSOv8hQpd1YZg1DDaQ=="
+  "code": 108,
+  "name": "1.1.108",
+  "apk": "marquee-108.apk",
+  "sha256": "fb5f9aa9f743430a58c5f30a745f556fbffb8e9913669b071e959d7d3bbd56dd",
+  "notes": "It takes about a minute. Choose Update now, then press Install when your TV asks. On a Fire TV, restart it afterwards.",
+  "news": []
  }
 }
