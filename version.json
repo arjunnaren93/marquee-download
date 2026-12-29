@@ -27,28 +27,10 @@
  "file": "screens-75.zip",
  "signature": "s/5aylVKKAbHXnzoI7HsPZnfPL+KuuPOdaIC7uCzb1f/fD18qiYlavbgThHbnZTIUr8id62wbkD9PwYE4JLETS2sweEwpNoMZ7YLY74Ds20XNIfBtM0QM1Ch6Uy72248UxM9poGvVT8LNtwGZexrBTK0IowCXYDPY0DJGCHz1RKrSYMRe+TPV4p941F8Oi+PsxfGc7h4hcInNAKjgBMTD1SDbyEeMAGwCGX5sVKVChdEJGa3lp/yHtN7YTprw8hf171aR6xO18NYmtIsL3lCfBUJn8pfHfkuavsqAPtxwFWnel6k+ObMpaP9mLbq+ioY1QRkO6dlp+CNTW8PLFKv4w==",
  "early": {
-  "code": 90,
-  "name": "1.1.90",
-  "apk": "marquee-90.apk",
-  "sha256": "ce644ac6051d243b6b70f7cf971a5249450fced3638c7ad7799f724f7b7f25af",
-  "notes": "It takes about a minute. Choose Update now, then press Install when your TV asks. On a Fire TV, restart it afterwards.",
-  "news": [
-   [
-    "A new opening",
-    "Our logo in glass, and it opens onto Home"
-   ],
-   [
-    "Smaller buttons",
-    "Icons that say their name when you land on them"
-   ],
-   [
-    "Episodes in sight",
-    "They show as soon as you open a show"
-   ],
-   [
-    "Home",
-    "Suggestions and Your teams no longer show up twice"
-   ]
-  ]
+  "code": 97,
+  "name": "1.1.97",
+  "apk": "marquee-97.apk",
+  "sha256": "95fcbf964036ffcbc81d093f12daa813585ba55df833129492f5247becf9c7e2",
+  "notes": "It takes about a minute. Choose Update now, then press Install when your TV asks. On a Fire TV, restart it afterwards."
  }
 }
