@@ -27,10 +27,10 @@
  "file": "screens-75.zip",
  "signature": "s/5aylVKKAbHXnzoI7HsPZnfPL+KuuPOdaIC7uCzb1f/fD18qiYlavbgThHbnZTIUr8id62wbkD9PwYE4JLETS2sweEwpNoMZ7YLY74Ds20XNIfBtM0QM1Ch6Uy72248UxM9poGvVT8LNtwGZexrBTK0IowCXYDPY0DJGCHz1RKrSYMRe+TPV4p941F8Oi+PsxfGc7h4hcInNAKjgBMTD1SDbyEeMAGwCGX5sVKVChdEJGa3lp/yHtN7YTprw8hf171aR6xO18NYmtIsL3lCfBUJn8pfHfkuavsqAPtxwFWnel6k+ObMpaP9mLbq+ioY1QRkO6dlp+CNTW8PLFKv4w==",
  "early": {
-  "code": 103,
-  "name": "1.1.103",
-  "apk": "marquee-103.apk",
-  "sha256": "2c2c33630e25441c015b9743dd1cb72418e9b94ff7bb7cf31326542b8065ca38",
+  "code": 104,
+  "name": "1.1.104",
+  "apk": "marquee-104.apk",
+  "sha256": "33ca405126b8cf1834f349fd10456cb956ae6c90de9aa187321ad95570b2e118",
   "notes": "It takes about a minute. Choose Update now, then press Install when your TV asks. On a Fire TV, restart it afterwards.",
   "news": [
    [
