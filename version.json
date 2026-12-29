@@ -3,5 +3,27 @@
  "name": "1.1.107",
  "apk": "marquee-107.apk",
  "sha256": "1791a4870c8fee0ec4ecc00e01d9a401b69b23dae8a27c1506e267e12f5e664e",
- "notes": "It takes about a minute. Choose Update now, then press Install when your TV asks. On a Fire TV, restart it afterwards."
+ "notes": "It takes about a minute. Choose Update now, then press Install when your TV asks. On a Fire TV, restart it afterwards.",
+ "news": [
+  [
+   "The right channel for the match",
+   "Marquee reads the scoreboard, and moves on by itself if a different game is on"
+  ],
+  [
+   "Live previews",
+   "Rest on a live match anywhere and it starts playing"
+  ],
+  [
+   "A match and a show, together",
+   "The live score stays at the top. Up, then OK, swaps them"
+  ],
+  [
+   "A new opening",
+   "And smaller, cleaner buttons on every movie and show"
+  ],
+  [
+   "Your own teams",
+   "Sports asks once whether the teams on this TV are yours"
+  ]
+ ]
 }
