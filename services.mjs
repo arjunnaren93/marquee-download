@@ -86,6 +86,30 @@ for (const kind of ['movies', 'series']) {
 }
 writeFileSync('out/titles.json', JSON.stringify(titles));
 
+// What critics made of each title: Rotten Tomatoes percentages, as Wikidata records them. A missed night keeps the last list.
+try {
+  const scores = {};
+  for (const [kind, id] of [['movies', 'P4947'], ['series', 'P4983']]) {
+    const query = `SELECT ?id ?score ?how ?n WHERE { ?f wdt:${id} ?id ; p:P444 ?s . ?s a wikibase:BestRank ; ps:P444 ?score ; pq:P447 wd:Q105584 . OPTIONAL { ?s pq:P459 ?how } OPTIONAL { ?s pq:P7887 ?n } }`;
+    const r = await fetch('https://query.wikidata.org/sparql', { method: 'POST', headers: { Accept: 'application/sparql-results+json', 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'MarqueeLists/1.0 (nightly list builder)' }, body: 'query=' + encodeURIComponent(query), signal: AbortSignal.timeout(90000) });
+    if (!r.ok) throw new Error('Wikidata answered ' + r.status);
+    const found = new Map();
+    for (const b of (await r.json()).results.bindings) {
+      const m = /^(\d{1,3})\s*(%|\/\s*100)?$/.exec(b.score.value.trim()), how = b.how?.value || '';
+      // The percentage, not the average mark, and only once enough critics have had their say.
+      if (!m || +m[1] > 100 || (how && !how.endsWith('/Q108403393')) || (!how && !m[2]) || (b.n && +b.n.value < 8)) continue;
+      found.set(+b.id.value, +m[1]);
+    }
+    scores[kind] = {};
+    for (const x of [...seen[kind].values()].sort((a, b) => a.popularity - b.popularity)) {
+      const s = found.get(x.id), p = s && (entry(x) || '').split('|'); if (!p || !p[0] || !p[1]) continue;
+      for (const k of [p[0], p[2]]) if (k) (scores[kind][k] ??= {})[p[1]] = s;
+    }
+    console.log(`scores ${kind}: ${found.size} known, ${Object.keys(scores[kind]).length} matched`);
+  }
+  if (Object.keys(scores.movies).length > 1000) writeFileSync('out/scores.json', JSON.stringify(scores));
+} catch (e) { console.log('::warning::No scores tonight: ' + e.message); }
+
 // Film logos, clean artwork and credits for the titles people are most likely to land on.
 const art = {};
 for (const [kind, type] of [['movies', 'movie'], ['series', 'tv']]) {
