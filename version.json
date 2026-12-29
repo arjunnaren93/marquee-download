@@ -25,5 +25,11 @@
    "Your own teams",
    "Sports asks once whether the teams on this TV are yours"
   ]
- ]
+ ],
+ "early": {
+  "screens": 108,
+  "needs": 107,
+  "file": "screens-108.zip",
+  "signature": "XTAkKVHHW9e7qgytyo9MOdl154PgHpgFm5tl3LbYv1gkENcsIQm9orJp5g6Yws2fxcvhKEF8Iqs6Z18fUeA9rwBh1wuEFFuPnUgSAN+RcoN9V4RPYOFVXTIaKpyNpq3i/Ix3zdN6+CMC1+6oUOqiwsPPIzPWTVkc+iCsOolPONXVpxND2eKCa3VfzecFkSZojZlBAri7bcBcqxOrbG99jol0ePzzxNJBHw2Arza5WJSRZ7njq09nH58Zf1yB9Ky7biUuZUPB149t8W/5nsnLVFlupiAgxaDVSeRzNpl3zHCKDuiFakQSZJmVAHm7IxFMsGwXdSOv8hQpd1YZg1DDaQ=="
+ }
 }
