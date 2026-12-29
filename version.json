@@ -3,5 +3,19 @@
  "name": "1.1.108",
  "apk": "marquee-108.apk",
  "sha256": "fb5f9aa9f743430a58c5f30a745f556fbffb8e9913669b071e959d7d3bbd56dd",
- "notes": "It takes about a minute. Choose Update now, then press Install when your TV asks. On a Fire TV, restart it afterwards."
+ "notes": "It takes about a minute. Choose Update now, then press Install when your TV asks. On a Fire TV, restart it afterwards.",
+ "news": [
+  [
+   "The live score gets out of the way",
+   "A few seconds every 5 minutes, and when a quarter ends"
+  ],
+  [
+   "Hide it completely",
+   "Press Up, then Back. Up brings it back"
+  ],
+  [
+   "The right film in the Top 10",
+   "Two films with the same name no longer get mixed up"
+  ]
+ ]
 }
