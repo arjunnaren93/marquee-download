@@ -1,0 +1,19 @@
+name: Try scores
+on:
+  push:
+    branches: [scores-test]
+permissions:
+  contents: write
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node try.mjs 2>&1 | tee log.txt
+      - run: |
+          mkdir o && cp log.txt o/ && cd o && git init -q -b scores-out && git add -A && git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm out
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" scores-out

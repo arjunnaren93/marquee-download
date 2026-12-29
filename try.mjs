@@ -1,0 +1,5 @@
+const q = async (name, s) => { const t = Date.now(), r = await fetch('https://query.wikidata.org/sparql', { method: 'POST', headers: { Accept: 'text/csv', 'content-type': 'application/x-www-form-urlencoded', 'User-Agent': 'MarqueeLists/1.0 (nightly list builder)' }, body: 'query=' + encodeURIComponent(s) }); const x = await r.text(); console.log(name, r.status, Date.now() - t, 'ms', x.split('\n').length, x.length); console.log(x.slice(0, 700)); return x; };
+await q('reviewers', 'SELECT ?by (COUNT(*) AS ?n) WHERE { ?f wdt:P31/wdt:P279* wd:Q11424 . ?f p:P444/pq:P447 ?by } GROUP BY ?by ORDER BY DESC(?n) LIMIT 12');
+await q('rt', 'SELECT ?tmdb ?score ?how WHERE { ?f p:P444 ?s ; wdt:P4947 ?tmdb . ?s ps:P444 ?score ; pq:P447 wd:Q105584 . OPTIONAL { ?s pq:P459 ?how } }');
+await q('rt tv', 'SELECT ?tmdb ?score ?how WHERE { ?f p:P444 ?s ; wdt:P4983 ?tmdb . ?s ps:P444 ?score ; pq:P447 wd:Q105584 . OPTIONAL { ?s pq:P459 ?how } }');
+await q('imdb', 'SELECT ?tmdb ?score ?at WHERE { ?f p:P444 ?s ; wdt:P4947 ?tmdb . ?s ps:P444 ?score ; pq:P447 wd:Q37312 . OPTIONAL { ?s pq:P585 ?at } }');
