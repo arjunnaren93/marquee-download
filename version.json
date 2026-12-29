@@ -1,58 +1,7 @@
 {
- "code": 74,
- "name": "1.1.74",
- "apk": "marquee-74.apk",
- "sha256": "87315e1a145939caba8f7c4ec44da3607d20105b6a7f9f94512e3f532d4391b5",
- "notes": "It takes about a minute. Choose Update now, then press Install when your TV asks. On a Fire TV, restart it afterwards.",
- "news": [
-  [
-   "A new Home",
-   "Top 10 first, then your shows and suggestions picked for you"
-  ],
-  [
-   "Skip intro",
-   "And the next episode when the end titles start"
-  ],
-  [
-   "Your team is about to play",
-   "A small notch shows it, and Up twice takes you there"
-  ],
-  [
-   "Name that movie",
-   "Leave the TV alone for a few minutes and play"
-  ]
- ],
- "screens": 77,
- "needs": 74,
- "file": "screens-77.zip",
- "signature": "k1N4RNTOMi/vZ3MLzQEoM/Xg+FrQmoVQnZu2gLQUC6zbKDW8+ztwMvhA4BRnnXT/adSeAc9NUVxFGCW9bD71SMWKq4e+QCsE/KtHUqkak4iyrBdVwsNMtzcoNs8YN4YOz8htvYkzItnsbPY6ObaulkLOHsbUSfwA1PgFCiz2eNz/DNw3GHSdi5+Jte9EH4Lbrl7D2ane+tnUEVmS4Z+pBEOidqN003WHjFr99aJqTHLfT1Dmhi5rl4AyhO3dXK9YOuZ66TpJ1qRy129VU+SOUwFxK9YeUvbTPRmKG5gqtONdFK1StkqRs/chjH7KnI+JBGSpVo/sqETE5Bnj/V1u2Q==",
- "early": {
-  "code": 104,
-  "name": "1.1.104",
-  "apk": "marquee-104.apk",
-  "sha256": "33ca405126b8cf1834f349fd10456cb956ae6c90de9aa187321ad95570b2e118",
-  "notes": "It takes about a minute. Choose Update now, then press Install when your TV asks. On a Fire TV, restart it afterwards.",
-  "news": [
-   [
-    "The right channel for the match",
-    "Marquee reads the scoreboard, and moves on by itself if a different game is on"
-   ],
-   [
-    "Live previews",
-    "Rest on a live match anywhere and it starts playing"
-   ],
-   [
-    "A match and a show, together",
-    "The live score stays at the top. Up, then OK, swaps them"
-   ],
-   [
-    "Browse opens again",
-    "So do Movies and Series inside each app"
-   ],
-   [
-    "Your own teams",
-    "Sports asks once whether the teams on this TV are yours"
-   ]
-  ]
- }
+ "code": 107,
+ "name": "1.1.107",
+ "apk": "marquee-107.apk",
+ "sha256": "1791a4870c8fee0ec4ecc00e01d9a401b69b23dae8a27c1506e267e12f5e664e",
+ "notes": "It takes about a minute. Choose Update now, then press Install when your TV asks. On a Fire TV, restart it afterwards."
 }
