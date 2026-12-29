@@ -81,8 +81,10 @@ function team(path, t) {
   const name = t.displayName || t.name || '', short = kind === 'cricket' ? name : t.shortDisplayName || t.abbreviation || name, logo = t.logo || t.logos?.[0]?.href;
   if (t.location) places[kind + t.id] = t.location;
   const old = all[t.id], tint = shade(t.color) || shade(t.alternateColor) || 0;
-  if (!old) all[t.id] = [name, short === name ? 0 : short, pic(logo), tint];
-  else { if (!old[2] && logo) old[2] = pic(logo); if (!old[3]) old[3] = tint; }
+  // The letters a scoreboard shows, when they aren't already in the crest's address.
+  const code = /^[A-Za-z]{2,5}$/.test(t.abbreviation || '') && !String(logo || '').toLowerCase().endsWith('/' + t.abbreviation.toLowerCase() + '.png') ? t.abbreviation.toUpperCase() : 0;
+  if (!old) all[t.id] = code ? [name, short === name ? 0 : short, pic(logo), tint, code] : [name, short === name ? 0 : short, pic(logo), tint];
+  else { if (!old[2] && logo) old[2] = pic(logo); if (!old[3]) old[3] = tint; if (!old[4] && code) old[4] = code; }
   return +t.id;
 }
 const placeholder = n => !n || /^(tb[acd]|winner|loser|to be|group [a-z]|[12]st|2nd|3rd)\b|\/|winner|qualifier/i.test(n);
