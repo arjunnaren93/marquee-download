@@ -22,10 +22,10 @@
    "Leave the TV alone for a few minutes and play"
   ]
  ],
- "screens": 75,
+ "screens": 77,
  "needs": 74,
- "file": "screens-75.zip",
- "signature": "s/5aylVKKAbHXnzoI7HsPZnfPL+KuuPOdaIC7uCzb1f/fD18qiYlavbgThHbnZTIUr8id62wbkD9PwYE4JLETS2sweEwpNoMZ7YLY74Ds20XNIfBtM0QM1Ch6Uy72248UxM9poGvVT8LNtwGZexrBTK0IowCXYDPY0DJGCHz1RKrSYMRe+TPV4p941F8Oi+PsxfGc7h4hcInNAKjgBMTD1SDbyEeMAGwCGX5sVKVChdEJGa3lp/yHtN7YTprw8hf171aR6xO18NYmtIsL3lCfBUJn8pfHfkuavsqAPtxwFWnel6k+ObMpaP9mLbq+ioY1QRkO6dlp+CNTW8PLFKv4w==",
+ "file": "screens-77.zip",
+ "signature": "k1N4RNTOMi/vZ3MLzQEoM/Xg+FrQmoVQnZu2gLQUC6zbKDW8+ztwMvhA4BRnnXT/adSeAc9NUVxFGCW9bD71SMWKq4e+QCsE/KtHUqkak4iyrBdVwsNMtzcoNs8YN4YOz8htvYkzItnsbPY6ObaulkLOHsbUSfwA1PgFCiz2eNz/DNw3GHSdi5+Jte9EH4Lbrl7D2ane+tnUEVmS4Z+pBEOidqN003WHjFr99aJqTHLfT1Dmhi5rl4AyhO3dXK9YOuZ66TpJ1qRy129VU+SOUwFxK9YeUvbTPRmKG5gqtONdFK1StkqRs/chjH7KnI+JBGSpVo/sqETE5Bnj/V1u2Q==",
  "early": {
   "code": 104,
   "name": "1.1.104",
