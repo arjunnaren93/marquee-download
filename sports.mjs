@@ -12,7 +12,7 @@ const DAY = 86400000, NOW = Date.now();
 // [id, name, leagues]. A league is [feed path, name, how much a neutral viewer cares 0-10, teams people know best, extra]. Most popular first.
 const SPORTS = [
   ['football', 'Football', [
-    ['football/nfl', 'NFL', 10, 'Seattle Seahawks|Kansas City Chiefs|Dallas Cowboys|San Francisco 49ers|Philadelphia Eagles|Green Bay Packers|Buffalo Bills|Detroit Lions'],
+    ['football/nfl', 'NFL', 10, 'Dallas Cowboys|Kansas City Chiefs|Philadelphia Eagles|San Francisco 49ers|Green Bay Packers|Buffalo Bills|Detroit Lions|Seattle Seahawks'],
     ['football/college-football', 'College football', 7, 'Washington Huskies|Ohio State Buckeyes|Alabama Crimson Tide|Georgia Bulldogs|Texas Longhorns|Michigan Wolverines|Notre Dame Fighting Irish|Oregon Ducks|USC Trojans|LSU Tigers', { q: 'groups=80', weeks: 1 }],
     ['football/ufl', 'UFL', 2, '']]],
   ['soccer', 'Soccer', [
