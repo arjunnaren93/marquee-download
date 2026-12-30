@@ -38,6 +38,6 @@ jobs:
           [ -f out/services.json ] || exit 0
           url="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}"
           git clone -q --depth 1 -b data "$url" keep || { mkdir keep && git -C keep init -q -b data; }
-          rm -rf keep/.git && cp out/*.json keep/ && { [ ! -f out/imdb.txt ] || cp out/imdb.txt keep/; } && for d in posters people like; do if [ -d out/$d ]; then rm -rf keep/$d; cp -r out/$d keep/; fi; done && cd keep && git init -q -b data && git add -A
+          rm -rf keep/.git && cp out/*.json keep/ && cp ids.json keep/ && { [ ! -f out/imdb.txt ] || cp out/imdb.txt keep/; } && for d in posters people like; do if [ -d out/$d ]; then rm -rf keep/$d; cp -r out/$d keep/; fi; done && cd keep && git init -q -b data && git add -A
           git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "Refresh lists"
           git push -qf "$url" data
