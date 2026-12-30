@@ -27,7 +27,7 @@ function value(s) {
 }
 /** Wikitext to sentences, without footnotes, so a dot inside a link or a name doesn't end one. */
 export function sentences(t) {
-  t = t.replace(/<!--[\s\S]*?-->/g, '').replace(/<ref[^>]*\/>/gi, '').replace(/<ref[\s\S]*?<\/ref>/gi, '\u0001');
+  t = t.replace(/<!--[\s\S]*?-->/g, '').replace(/<ref[^>]*\/>/gi, '\u0001').replace(/<ref[\s\S]*?<\/ref>/gi, '\u0001');
   t = t.replace(/\{\{\s*(?:rating|stars)\s*\|\s*([\d.]+)\s*\|\s*(\d+)[^{}]*\}\}/gi, ' $1/$2 ').replace(/\{\{\s*(?:frac|fraction)\s*\|\s*(\d+)\s*\|\s*1\s*\|\s*2\s*\}\}/gi, '$1½').replace(/\{\{\s*(?:nbsp|spaces?)\s*\}\}/gi, ' ');
   for (let i = 0; i < 4; i++) t = t.replace(/\{\{[^{}]*\}\}/g, ' ');
   t = t.replace(/\[\[(?:File|Image):[^\]]*\]\]/gi, ' ').replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g, '$1').replace(/\[https?:\S+ ([^\]]*)\]/g, '$1').replace(/'{2,}/g, '').replace(/&nbsp;/g, ' ').replace(/<[^>]+>/g, ' ');
