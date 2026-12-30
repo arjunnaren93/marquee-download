@@ -2,6 +2,7 @@
 // posters/<0-127>.json, TMDB posters by title, people/<two letters>.json, which films and shows each person is in,
 // and like/<0-127>.json, what people who liked a title also liked.
 // stories/<0-511>.json has what each film is about by title and year, for when a TV service describes another film with the same name.
+// backs/<0-511>.json has the wide picture of each title by year, for its own page.
 // Also lengths.json, how many minutes the best-known films run, for Surprise me.
 import { mkdirSync, writeFileSync } from 'node:fs';
 
@@ -27,7 +28,7 @@ const plain = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCas
 const keyOf = t => plain(t).replace(/^the /, '').replace(/ /g, '');
 const slot = (k, pieces = 128) => { let h = 0; for (let i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) >>> 0; return h % pieces; };
 
-const now = new Date().getFullYear(), posters = Array.from({ length: 128 }, () => ({})), people = new Map(), likes = Array.from({ length: 128 }, () => ({})), stories = Array.from({ length: 512 }, () => ({})), lengths = {};
+const now = new Date().getFullYear(), posters = Array.from({ length: 128 }, () => ({})), people = new Map(), likes = Array.from({ length: 128 }, () => ({})), stories = Array.from({ length: 512 }, () => ({})), backs = Array.from({ length: 512 }, () => ({})), lengths = {};
 const short = t => { t = (t || '').replace(/\s+/g, ' ').trim(); return t.length > 320 ? t.slice(0, 320).replace(/\s+\S*$/, '').replace(/[,;:. ]+$/, '') + '…' : t; };
 for (const [letter, type, when, sign] of [['m', 'movie', 'primary_release_year', 'primary_release_date'], ['s', 'tv', 'first_air_date_year', 'first_air_date']]) {
   const seen = new Map(), wanted = new Map(), jobs = [];
@@ -49,6 +50,8 @@ for (const [letter, type, when, sign] of [['m', 'movie', 'primary_release_year',
     for (const t of new Set([keyOf(x.title || x.name || ''), keyOf(x.original_title || x.original_name || '')])) if (t) {
       // By popularity, so if two share a name and year the better known one wins.
       const all = posters[slot(letter + t)][letter + t] ??= {}; all[y] = [x.poster_path.slice(1), x.original_language, x.id]; art++;
+      // Always the same title's as the poster, so a missing one takes away the other's.
+      const wide = backs[slot(letter + t, 512)][letter + t] ??= {}; if (x.backdrop_path) wide[y] = x.backdrop_path.slice(1); else delete wide[y];
       // The story has to be the same film's as the poster, so a missing one takes away the other film's.
       if (type === 'movie') { const told = stories[slot(letter + t, 512)][letter + t] ??= {}, story = short(x.overview); if (story) told[y] = story; else delete told[y]; }
     }
@@ -75,6 +78,7 @@ mkdirSync('out/posters', { recursive: true }); mkdirSync('out/people', { recursi
 stories.forEach((p, i) => writeFileSync(`out/stories/${i}.json`, JSON.stringify(p))); console.log('stories', stories.reduce((n, p) => n + Object.keys(p).length, 0), 'bytes a piece', Math.round(stories.reduce((n, p) => n + JSON.stringify(p).length, 0) / 512));
 likes.forEach((p, i) => writeFileSync(`out/like/${i}.json`, JSON.stringify(p))); console.log('likes', likes.reduce((n, p) => n + Object.keys(p).length, 0), 'bytes a piece', Math.round(likes.reduce((n, p) => n + JSON.stringify(p).length, 0) / 128));
 writeFileSync('out/lengths.json', JSON.stringify(lengths)); console.log('lengths', Object.keys(lengths).length);
+mkdirSync('out/backs', { recursive: true }); backs.forEach((p, i) => writeFileSync(`out/backs/${i}.json`, JSON.stringify(p))); console.log('backs', backs.reduce((n, p) => n + Object.keys(p).length, 0), 'bytes a piece', Math.round(backs.reduce((n, p) => n + JSON.stringify(p).length, 0) / 512));
 posters.forEach((p, i) => writeFileSync(`out/posters/${i}.json`, JSON.stringify(p)));
 let most = 0; for (const [f, l] of Object.entries(who)) { const s = JSON.stringify(l.sort((a, b) => b[1].length - a[1].length)); most = Math.max(most, s.length); writeFileSync(`out/people/${f}.json`, s); }
 console.log('people', people.size, 'files', Object.keys(who).length, 'largest', most);
