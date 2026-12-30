@@ -4,7 +4,7 @@
 // stories/<0-511>.json has what each film is about by title and year, for when a TV service describes another film with the same name.
 // backs/<0-511>.json has the wide picture of each title by year, for its own page.
 // Also lengths.json, how many minutes the best-known films run, for Surprise me.
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
 const KEY = (process.env.TMDB_KEY || '').trim();
 if (!KEY) process.exit(0);
@@ -79,6 +79,16 @@ stories.forEach((p, i) => writeFileSync(`out/stories/${i}.json`, JSON.stringify(
 likes.forEach((p, i) => writeFileSync(`out/like/${i}.json`, JSON.stringify(p))); console.log('likes', likes.reduce((n, p) => n + Object.keys(p).length, 0), 'bytes a piece', Math.round(likes.reduce((n, p) => n + JSON.stringify(p).length, 0) / 128));
 writeFileSync('out/lengths.json', JSON.stringify(lengths)); console.log('lengths', Object.keys(lengths).length);
 mkdirSync('out/backs', { recursive: true }); backs.forEach((p, i) => writeFileSync(`out/backs/${i}.json`, JSON.stringify(p))); console.log('backs', backs.reduce((n, p) => n + Object.keys(p).length, 0), 'bytes a piece', Math.round(backs.reduce((n, p) => n + JSON.stringify(p).length, 0) / 512));
+// faces.json: the posters titles.json has no room for, one "key|year|poster" a line, so a TV can match its whole library in one go.
+{
+  const known = JSON.parse(readFileSync('out/titles.json', 'utf8')), faces = {};
+  for (const [kind, letter] of [['movies', 'm'], ['series', 's']]) {
+    const have = new Set(known[kind].map(e => e.split('|')).filter(p => p[6]).map(p => p[0] + '|' + p[1])), lines = [];
+    for (const p of posters) for (const [k, years] of Object.entries(p)) if (k[0] === letter) for (const [y, x] of Object.entries(years)) if (y && !have.has(k.slice(1) + '|' + y)) lines.push(`${k.slice(1)}|${y}|${x[0]}`);
+    faces[kind] = lines.join('\n'); console.log('faces', kind, lines.length);
+  }
+  writeFileSync('out/faces.json', JSON.stringify(faces));
+}
 posters.forEach((p, i) => writeFileSync(`out/posters/${i}.json`, JSON.stringify(p)));
 let most = 0; for (const [f, l] of Object.entries(who)) { const s = JSON.stringify(l.sort((a, b) => b[1].length - a[1].length)); most = Math.max(most, s.length); writeFileSync(`out/people/${f}.json`, s); }
 console.log('people', people.size, 'files', Object.keys(who).length, 'largest', most);
