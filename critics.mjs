@@ -1,7 +1,7 @@
 // What Indian critics and Metacritic made of a title, for "More ratings". Wikidata says which article is about which film and
 // holds Metacritic's marks (CC0). English Wikipedia's reception sections say "X of The Times of India gave the film 3.5 out of 5
 // stars" (CC BY-SA). Only a sentence with one known outlet and one mark counts, so a mark can't land on the wrong outlet.
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 const AGENT = { 'User-Agent': 'MarqueeLists/1.0 (nightly list builder)' };
@@ -68,30 +68,48 @@ async function sparql(query) {
     await new Promise(f => setTimeout(f, 20000));
   }
 }
+/** Up to fifty articles. Wikipedia says how long to wait when it has had enough of us, and we do. */
+async function articles(titles) {
+  const body = new URLSearchParams({ action: 'query', prop: 'revisions', rvprop: 'content', rvslots: 'main', format: 'json', formatversion: '2', titles: titles.join('|') });
+  for (let tries = 0; tries < 5; tries++) {
+    const r = await fetch('https://en.wikipedia.org/w/api.php', { method: 'POST', headers: { ...AGENT, 'Content-Type': 'application/x-www-form-urlencoded' }, body, signal: AbortSignal.timeout(60000) }).catch(() => null);
+    if (r?.ok) { const j = await r.json().catch(() => null); if (j?.query) return j.query.pages || []; }
+    await new Promise(f => setTimeout(f, (Math.min(+(r?.headers.get('retry-after')) || 10, 120) + 2) * 1000));
+  }
+  return null;
+}
+const DATA = `https://raw.githubusercontent.com/${process.env.GITHUB_REPOSITORY || 'arjunnaren93/marquee-download'}/data/`;
+async function kept(name) {
+  const r = await fetch(DATA + name); if (r.ok) return r.json();
+  if (r.status !== 404) throw new Error(name + ' could not be read: ' + r.status); return null; // starting over is only for the first time
+}
 async function main() {
-  const ids = JSON.parse(readFileSync('ids.json', 'utf8')), out = { outlets: OUTLETS.map(o => o[0]), movies: {}, series: {}, metacritic: { movies: {}, series: {} } }, seen = [];
+  // How many articles tonight, and by when to stop. What was read before is remembered as {article: [day, [[outlet, mark, out of]]]}.
+  const MOST = +process.env.MOST || 5000, STOP = Date.now() + (+process.env.MINUTES || 15) * 60000, today = Math.floor(Date.now() / 864e5), year = new Date().getFullYear();
+  const ids = existsSync('ids.json') ? JSON.parse(readFileSync('ids.json', 'utf8')) : await kept('ids.json'), known = await kept('critics-known.json') || {}, wanted = [], where = [];
+  const out = { outlets: OUTLETS.map(o => o[0]), movies: {}, series: {}, metacritic: { movies: {}, series: {} } }, puts = {}, texts = [];
   for (const [kind, prop] of [['movies', 'P4947'], ['series', 'P4983']]) {
-    const names = new Map(ids[kind]), put = (to, id, v) => { const p = (names.get(id) || '').split('|'); if (p[0] && p[1]) for (const k of [p[0], p[2]]) if (k) { const at = to[k] ??= {}; if (!(p[1] in at) || k === p[0]) at[p[1]] = v; } };
-    const mc = await sparql(`SELECT ?id ?score WHERE { ?f wdt:${prop} ?id ; p:P444 ?s . ?s a wikibase:BestRank ; ps:P444 ?score ; pq:P447 wd:Q150248 . }`); let n = 0;
+    const names = new Map(ids[kind]), rank = new Map(ids[kind].map((x, i) => [x[0], i]));
+    const put = puts[kind] = (to, id, v) => { const p = names.get(id).split('|'); if (p[0] && p[1]) for (const k of [p[0], p[2]]) if (k) { const at = to[k] ??= {}; if (!(p[1] in at) || k === p[0]) at[p[1]] = v; } };
+    let n = 0; const mc = await sparql(`SELECT ?id ?score WHERE { ?f wdt:${prop} ?id ; p:P444 ?s . ?s a wikibase:BestRank ; ps:P444 ?score ; pq:P447 wd:Q150248 . }`);
     for (const b of mc) { const m = /^(\d{1,3})\s*(\/\s*100)?$/.exec(b.score.value.trim()); if (m && +m[1] <= 100 && names.has(+b.id.value)) { put(out.metacritic[kind], +b.id.value, +m[1]); n++; } }
-    console.log(kind, 'Metacritic', mc.length, 'matched', n);
     const pages = new Map(); for (const b of await sparql(`SELECT ?id ?t WHERE { ?f wdt:${prop} ?id ; wdt:P495 wd:Q668 . ?a schema:about ?f ; schema:isPartOf <https://en.wikipedia.org/> ; schema:name ?t }`)) if (names.has(+b.id.value)) pages.set(b.t.value, +b.id.value);
-    const titles = [...pages.keys()]; let read = 0, some = 0, all = 0;
-    let next = 0, lost = 0, why = ''; const t0 = Date.now(), one = async () => { while (next < titles.length) {
-      const i = next; next += 50;
-      let j; for (let tries = 0; tries < 4 && !j; tries++) { j = await fetch('https://en.wikipedia.org/w/api.php', { method: 'POST', headers: { ...AGENT, 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ action: 'query', prop: 'revisions', rvprop: 'content', rvslots: 'main', format: 'json', formatversion: '2', titles: titles.slice(i, i + 50).join('|') }), signal: AbortSignal.timeout(60000) }).then(r => { if (!r.ok) why = r.status; return r.ok ? r.json() : null; }).then(x => x?.query ? x : null).catch(() => null); if (!j) await new Promise(f => setTimeout(f, 5000 * (tries + 1))); }
-      if (!j) lost += 50;
-      for (const p of j?.query.pages || []) { const t = p.revisions?.[0]?.slots?.main?.content; if (!t) continue; read++; const l = marks(t); if (!l.length) continue; some++; all += l.length;
-        put(out[kind], pages.get(p.title), l.map(([n, v, of]) => [out.outlets.indexOf(n), v, of])); seen.push([p.title, l, t]); }
-    } }; await Promise.all([one(), one(), one()]);
-    console.log(Math.round((Date.now() - t0) / 1000), 's, not read', lost, why);
-    console.log(kind, 'articles', titles.length, 'read', read, 'with marks', some, 'marks', all);
+    console.log(kind, 'Metacritic', mc.length, 'matched', n, 'articles', pages.size);
+    for (const [t, id] of pages) { where.push([kind, t, id]); const had = known[t], age = had ? today - had[0] : 1e4, fresh = +names.get(id).split('|')[1] >= year - 1; if (!had || age >= (fresh ? 3 : 60)) wanted.push([t, had ? 1 : 0, rank.get(id)]); }
   }
+  // New ones first, best known first; then a second look at the ones read long ago, as reviews keep coming in.
+  wanted.sort((a, b) => a[1] - b[1] || a[2] - b[2]); const now = wanted.slice(0, MOST).map(x => x[0]); let read = 0, asked = 0;
+  for (let i = 0; i < now.length && Date.now() < STOP; i += 50) {
+    const l = await articles(now.slice(i, i + 50)); asked++; if (!l) { console.log('::warning::Wikipedia stopped answering'); break; }
+    for (const p of l) { const t = p.revisions?.[0]?.slots?.main?.content; if (t === undefined && !p.missing) continue; known[p.title] = [today, t ? marks(t) : []]; read++; if (process.env.SHOW && t && known[p.title][1].length) texts.push([p.title, t]); }
+  }
+  let some = 0, all = 0; for (const [kind, t, id] of where) { const l = known[t]?.[1]; if (!l?.length) continue; some++; all += l.length; puts[kind](out[kind], id, l.map(([n, v, of]) => [out.outlets.indexOf(n), v, of]).filter(x => x[0] >= 0)); }
+  console.log('wanted', wanted.length, 'read', read, 'in', asked, 'goes; titles with marks', some, 'marks', all);
   if (process.env.SHOW) { // a sample to check by eye
-    const n = {}; seen.forEach(x => x[1].forEach(l => n[l[0]] = (n[l[0]] || 0) + 1)); console.log(JSON.stringify(n));
-    for (let i = 0; i < 45; i++) { const x = seen[Math.floor(seen.length * (i + .5) / 45)]; console.log('#', x[0]); for (const l of x[1].slice(0, 3)) console.log('   ', l.join(' '), '<=', sentences(reception(x[2])).filter(s => OUTLETS.find(o => o[0] === l[0])[1].test(s)).join(' || ').slice(0, 330)); }
+    const n = {}; texts.forEach(x => known[x[0]][1].forEach(l => n[l[0]] = (n[l[0]] || 0) + 1)); console.log(JSON.stringify(n));
+    for (let i = 0; i < 50; i++) { const x = texts[Math.floor(texts.length * (i + .5) / 50)]; if (!x) break; console.log('#', x[0]); for (const l of known[x[0]][1].slice(0, 3)) console.log('   ', l.join(' '), '<=', sentences(reception(x[1])).filter(s => OUTLETS.find(o => o[0] === l[0])[1].test(s) && s.match(MARK)).join(' || ').slice(0, 300)); }
   }
-  if (Object.keys(out.movies).length < 300) throw new Error('Too few to be right');
-  mkdirSync('out', { recursive: true }); writeFileSync('out/critics.json', JSON.stringify(out)); console.log('bytes', JSON.stringify(out).length);
+  if (some < 200) throw new Error('Too few to be right');
+  mkdirSync('out', { recursive: true }); writeFileSync('out/critics.json', JSON.stringify(out)); writeFileSync('out/critics-known.json', JSON.stringify(known)); console.log('bytes', JSON.stringify(out).length);
 }
 if (import.meta.url === pathToFileURL(process.argv[1]).href) await main();
