@@ -77,11 +77,14 @@ async function main() {
     console.log(kind, 'Metacritic', mc.length, 'matched', n);
     const pages = new Map(); for (const b of await sparql(`SELECT ?id ?t WHERE { ?f wdt:${prop} ?id ; wdt:P495 wd:Q668 . ?a schema:about ?f ; schema:isPartOf <https://en.wikipedia.org/> ; schema:name ?t }`)) if (names.has(+b.id.value)) pages.set(b.t.value, +b.id.value);
     const titles = [...pages.keys()]; let read = 0, some = 0, all = 0;
-    for (let i = 0; i < titles.length; i += 50) {
-      let j; for (let tries = 0; tries < 4 && !j; tries++) { j = await fetch('https://en.wikipedia.org/w/api.php', { method: 'POST', headers: { ...AGENT, 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ action: 'query', prop: 'revisions', rvprop: 'content', rvslots: 'main', format: 'json', formatversion: '2', maxlag: '5', titles: titles.slice(i, i + 50).join('|') }), signal: AbortSignal.timeout(60000) }).then(r => r.ok ? r.json() : null).then(x => x?.query ? x : null).catch(() => null); if (!j) await new Promise(f => setTimeout(f, 6000)); }
+    let next = 0, lost = 0, why = ''; const t0 = Date.now(), one = async () => { while (next < titles.length) {
+      const i = next; next += 50;
+      let j; for (let tries = 0; tries < 4 && !j; tries++) { j = await fetch('https://en.wikipedia.org/w/api.php', { method: 'POST', headers: { ...AGENT, 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ action: 'query', prop: 'revisions', rvprop: 'content', rvslots: 'main', format: 'json', formatversion: '2', titles: titles.slice(i, i + 50).join('|') }), signal: AbortSignal.timeout(60000) }).then(r => { if (!r.ok) why = r.status; return r.ok ? r.json() : null; }).then(x => x?.query ? x : null).catch(() => null); if (!j) await new Promise(f => setTimeout(f, 5000 * (tries + 1))); }
+      if (!j) lost += 50;
       for (const p of j?.query.pages || []) { const t = p.revisions?.[0]?.slots?.main?.content; if (!t) continue; read++; const l = marks(t); if (!l.length) continue; some++; all += l.length;
         put(out[kind], pages.get(p.title), l.map(([n, v, of]) => [out.outlets.indexOf(n), v, of])); seen.push([p.title, l, t]); }
-    }
+    } }; await Promise.all([one(), one(), one()]);
+    console.log(Math.round((Date.now() - t0) / 1000), 's, not read', lost, why);
     console.log(kind, 'articles', titles.length, 'read', read, 'with marks', some, 'marks', all);
   }
   if (process.env.SHOW) { // a sample to check by eye
