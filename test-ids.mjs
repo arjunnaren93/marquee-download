@@ -1,0 +1,3 @@
+// ids.json for a trial: TMDB numbers of Indian titles from Wikidata, named after their number.
+import { writeFileSync } from 'node:fs';
+const o = {}; for (const [k, p] of [['movies', 'P4947'], ['series', 'P4983']]) { const r = await fetch('https://query.wikidata.org/sparql', { method: 'POST', headers: { 'User-Agent': 'MarqueeLists/1.0 (nightly list builder)', Accept: 'application/sparql-results+json', 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'query=' + encodeURIComponent(`SELECT ?id WHERE { ?f wdt:${p} ?id ; wdt:P495 wd:Q668 }`) }); o[k] = (await r.json()).results.bindings.map(b => [+b.id.value, 't' + b.id.value + '|2020']); } writeFileSync('ids.json', JSON.stringify(o));
