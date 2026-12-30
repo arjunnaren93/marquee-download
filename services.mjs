@@ -85,6 +85,8 @@ for (const kind of ['movies', 'series']) {
   console.log(`titles ${kind}: ${titles[kind].length}`);
 }
 writeFileSync('out/titles.json', JSON.stringify(titles));
+// For imdb.mjs, which looks up each title's IMDb number: [TMDB number, title and year], best known first.
+writeFileSync('ids.json', JSON.stringify(Object.fromEntries(Object.entries(seen).map(([kind, all]) => [kind, [...all.values()].sort((a, b) => b.popularity - a.popularity).map(x => [x.id, entry(x)]).filter(x => x[1])]))));
 
 // What critics made of each title: Rotten Tomatoes percentages, as Wikidata records them. A missed night keeps the last list.
 try {
@@ -97,7 +99,7 @@ try {
     for (const b of (await r.json()).results.bindings) {
       const m = /^(\d{1,3})\s*(%|\/\s*100)?$/.exec(b.score.value.trim()), how = b.how?.value || '';
       // The percentage, not the average mark, and only once enough critics have had their say.
-      if (!m || +m[1] > 100 || (how && !how.endsWith('/Q108403393')) || (!how && !m[2]) || (b.n && +b.n.value < 8)) continue;
+      if (!m || +m[1] > 100 || (how && !how.endsWith('/Q108403393')) || (!how && !m[2]) || (b.n && +b.n.value < 5)) continue;
       found.set(+b.id.value, +m[1]);
     }
     scores[kind] = {};
