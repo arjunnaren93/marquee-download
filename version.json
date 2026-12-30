@@ -26,5 +26,9 @@
    "Fill the screen, or play faster, while you watch"
   ]
  ],
+ "screens": 112,
+ "file": "screens-112.zip",
+ "needs": 111,
+ "signature": "v+tNs5JP58qz7tfEG3MTb4t8h1whilv+fRuSddMRONRrxAC6UjR3vvyO6Ug1sSbBWwNyK7pfo1PhvL5YjCMXT4MEPFuTTlP5BUxVuAQSzjy13fdYgkhabq2IbXdFD50ZbcH6kV8gKpIlED//YmqAdHylNB2cS+yQrfLs6kLIdlPVKhth1qzF3fYNnJD9ocj/aKqF3MK3OTA5WIx1q5O0269t+1HWncxGrDKW/ArOCqxqCGrZY/YHhYQ8ol/gVuOHJ4RFBNPMFBOQ5rflb5fIKHCalosr7EKfTUxj14oKTYY+TYJpl3RqS4QzdXfKQ/riwMA847vRGHeAEPkC4nq8Sw==",
  "early": {"code": 111, "name": "1.1.111", "apk": "marquee-111.apk", "sha256": "6f8540febcb1e3ff27897760ed9b338d2ba9a48adff70087ca239b749f1ec8a0", "news": [["Browse, made simple", "Sort, genre, decade and quality, each in its own drop-down"], ["Several languages", "Pick more than one, and each gets its own row on Home"], ["Scores can stay hidden", "Turn it on in Account. Press Menu on a game to show its score"], ["Picture and speed", "Fill the screen, or play faster, while you watch"], ["TV guide reminders", "Press OK on a later show, and you hear five minutes before"]]}
 }
