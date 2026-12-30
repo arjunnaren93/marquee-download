@@ -14,6 +14,4 @@ jobs:
         with:
           node-version: 22
       # The same titles the nightly job sees, without a TMDB key: the numbers come from Wikidata's side here.
-      - run: node test-ids.mjs && SHOW=1 node critics.mjs
-      - uses: actions/upload-artifact@v4
-        with: { name: critics, path: out/critics.json }
+      - run: node probe.mjs
