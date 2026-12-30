@@ -1,6 +1,7 @@
 // Two things search needs, in small pieces so a TV only fetches the piece it is looking at:
 // posters/<0-127>.json, TMDB posters by title, people/<two letters>.json, which films and shows each person is in,
 // and like/<0-127>.json, what people who liked a title also liked.
+// stories/<0-511>.json has what each film is about by title and year, for when a TV service describes another film with the same name.
 // Also lengths.json, how many minutes the best-known films run, for Surprise me.
 import { mkdirSync, writeFileSync } from 'node:fs';
 
@@ -24,9 +25,10 @@ async function each(list, most, job) { let next = 0; await Promise.all(Array.fro
 // Both must match the app.
 const plain = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&/g, ' and ').replace(/['’`]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 const keyOf = t => plain(t).replace(/^the /, '').replace(/ /g, '');
-const slot = k => { let h = 0; for (let i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) >>> 0; return h % 128; };
+const slot = (k, pieces = 128) => { let h = 0; for (let i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) >>> 0; return h % pieces; };
 
-const now = new Date().getFullYear(), posters = Array.from({ length: 128 }, () => ({})), people = new Map(), likes = Array.from({ length: 128 }, () => ({})), lengths = {};
+const now = new Date().getFullYear(), posters = Array.from({ length: 128 }, () => ({})), people = new Map(), likes = Array.from({ length: 128 }, () => ({})), stories = Array.from({ length: 512 }, () => ({})), lengths = {};
+const short = t => { t = (t || '').replace(/\s+/g, ' ').trim(); return t.length > 320 ? t.slice(0, 320).replace(/\s+\S*$/, '').replace(/[,;:. ]+$/, '') + '…' : t; };
 for (const [letter, type, when, sign] of [['m', 'movie', 'primary_release_year', 'primary_release_date'], ['s', 'tv', 'first_air_date_year', 'first_air_date']]) {
   const seen = new Map(), wanted = new Map(), jobs = [];
   const LANGS = [['ml', 25], ['hi', 30], ['ta', 25], ['te', 25], ['kn', 12], ['bn', 8], ['pa', 8], ['en', 200]];
@@ -47,6 +49,8 @@ for (const [letter, type, when, sign] of [['m', 'movie', 'primary_release_year',
     for (const t of new Set([keyOf(x.title || x.name || ''), keyOf(x.original_title || x.original_name || '')])) if (t) {
       // By popularity, so if two share a name and year the better known one wins.
       const all = posters[slot(letter + t)][letter + t] ??= {}; all[y] = [x.poster_path.slice(1), x.original_language, x.id]; art++;
+      // The story has to be the same film's as the poster, so a missing one takes away the other film's.
+      if (type === 'movie') { const told = stories[slot(letter + t, 512)][letter + t] ??= {}, story = short(x.overview); if (story) told[y] = story; else delete told[y]; }
     }
   }
   await each([...wanted.values()], 24, async x => {
@@ -67,7 +71,8 @@ for (const p of people.values()) {
   const n = plain(p.n || ''), l = [...p.l].sort((a, b) => b[1] - a[1]).slice(0, 80).map(x => x[0]); if (l.length < 2 || !n) continue;
   for (const f of new Set(n.split(' ').map(w => w.slice(0, 2)))) if (/^[a-z]{2}$/.test(f)) (who[f] ??= []).push([p.n, l]);
 }
-mkdirSync('out/posters', { recursive: true }); mkdirSync('out/people', { recursive: true }); mkdirSync('out/like', { recursive: true });
+mkdirSync('out/posters', { recursive: true }); mkdirSync('out/people', { recursive: true }); mkdirSync('out/like', { recursive: true }); mkdirSync('out/stories', { recursive: true });
+stories.forEach((p, i) => writeFileSync(`out/stories/${i}.json`, JSON.stringify(p))); console.log('stories', stories.reduce((n, p) => n + Object.keys(p).length, 0), 'bytes a piece', Math.round(stories.reduce((n, p) => n + JSON.stringify(p).length, 0) / 512));
 likes.forEach((p, i) => writeFileSync(`out/like/${i}.json`, JSON.stringify(p))); console.log('likes', likes.reduce((n, p) => n + Object.keys(p).length, 0), 'bytes a piece', Math.round(likes.reduce((n, p) => n + JSON.stringify(p).length, 0) / 128));
 writeFileSync('out/lengths.json', JSON.stringify(lengths)); console.log('lengths', Object.keys(lengths).length);
 posters.forEach((p, i) => writeFileSync(`out/posters/${i}.json`, JSON.stringify(p)));
