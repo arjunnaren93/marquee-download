@@ -1,21 +1,29 @@
 {
- "code": 108,
- "name": "1.1.108",
- "apk": "marquee-108.apk",
- "sha256": "fb5f9aa9f743430a58c5f30a745f556fbffb8e9913669b071e959d7d3bbd56dd",
+ "code": 111,
+ "name": "1.1.111",
+ "apk": "marquee-111.apk",
+ "sha256": "6f8540febcb1e3ff27897760ed9b338d2ba9a48adff70087ca239b749f1ec8a0",
  "notes": "It takes about a minute. Choose Update now, then press Install when your TV asks. On a Fire TV, restart it afterwards.",
  "news": [
   [
-   "The live score gets out of the way",
-   "A few seconds every 5 minutes, and when a quarter ends"
+   "Browse, made simple",
+   "Sort, genre, decade and quality, each in its own drop-down"
   ],
   [
-   "Hide it completely",
-   "Press Up, then Back. Up brings it back"
+   "Surprise me",
+   "Can't decide? Let Marquee pick, on Home and in Browse"
   ],
   [
-   "The right film in the Top 10",
-   "Two films with the same name no longer get mixed up"
+   "A new Sports",
+   "Your favorites come first. Scores can stay hidden, in Account"
+  ],
+  [
+   "Several languages",
+   "Pick more than one, and each gets its own row on Home"
+  ],
+  [
+   "Picture and speed",
+   "Fill the screen, or play faster, while you watch"
   ]
  ],
  "early": {"code": 111, "name": "1.1.111", "apk": "marquee-111.apk", "sha256": "6f8540febcb1e3ff27897760ed9b338d2ba9a48adff70087ca239b749f1ec8a0", "news": [["Browse, made simple", "Sort, genre, decade and quality, each in its own drop-down"], ["Several languages", "Pick more than one, and each gets its own row on Home"], ["Scores can stay hidden", "Turn it on in Account. Press Menu on a game to show its score"], ["Picture and speed", "Fill the screen, or play faster, while you watch"], ["TV guide reminders", "Press OK on a later show, and you hear five minutes before"]]}
